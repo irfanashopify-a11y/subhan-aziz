@@ -251,24 +251,88 @@
 
   // ==================== 4. EXPERTISE PAGE ====================
   if (page === "expertise") {
-    document.getElementById("expertise-detail-grid").innerHTML = data.expertiseFields
-      .map(
-        (f) => `
-        <article class="expertise-card" id="${escapeHtml(f.id.replace("exp-", ""))}">
-          <div>
-            <span class="exp-num">${escapeHtml(f.index)}</span>
-            <h3>${escapeHtml(f.name)}</h3>
-            <div class="expertise-tagline">${escapeHtml(f.tagline)}</div>
-            <p>${escapeHtml(f.summary)}</p>
-            <div class="exp-pills">
-              ${f.metrics.map((m) => `<span class="exp-pill">${escapeHtml(m)}</span>`).join("")}
+    const detailGrid = document.getElementById("expertise-detail-grid");
+    if (detailGrid) {
+      detailGrid.innerHTML = data.expertiseFields
+        .map(
+          (f) => `
+          <article class="expertise-card" id="${escapeHtml(f.id.replace("exp-", ""))}">
+            <div>
+              <span class="exp-num">${escapeHtml(f.index)}</span>
+              <h3>${escapeHtml(f.name)}</h3>
+              <div class="expertise-tagline">${escapeHtml(f.tagline)}</div>
+              <p>${escapeHtml(f.summary)}</p>
+              <div class="exp-pills">
+                ${f.metrics.map((m) => `<span class="exp-pill">${escapeHtml(m)}</span>`).join("")}
+              </div>
             </div>
-          </div>
-          <div style="margin-top:10px;">
-            <a href="${escapeHtml(f.link)}" class="btn btn-blue btn-sm">${escapeHtml(f.cta)} →</a>
-          </div>
-        </article>`
-      )
-      .join("");
+            <div style="margin-top:10px;">
+              <a href="${escapeHtml(f.link)}" class="btn btn-blue btn-sm">${escapeHtml(f.cta)} →</a>
+            </div>
+          </article>`
+        )
+        .join("");
+    }
+
+    // 3D Word-by-Word Scroll Animation for About Subhan lines
+    const aboutLines = document.querySelectorAll(".about-3d-line");
+    aboutLines.forEach((line) => {
+      const heading = line.querySelector(".about-3d-text");
+      if (!heading) return;
+
+      const frag = document.createDocumentFragment();
+      heading.childNodes.forEach((node) => {
+        const isAccent = node.nodeType === 1 && node.classList.contains("accent");
+        const words = node.textContent.split(/(\s+)/);
+        words.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            frag.appendChild(document.createTextNode(" "));
+          } else {
+            const wrap = document.createElement("span");
+            wrap.className = "word-3d-wrap";
+            const inner = document.createElement("span");
+            inner.className = isAccent ? "word-3d accent" : "word-3d";
+            inner.textContent = part;
+            wrap.appendChild(inner);
+            frag.appendChild(wrap);
+          }
+        });
+      });
+
+      heading.innerHTML = "";
+      heading.appendChild(frag);
+
+      if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
+        const words = heading.querySelectorAll(".word-3d");
+        window.gsap.fromTo(
+          words,
+          {
+            y: 62,
+            z: -95,
+            rotateX: -68,
+            rotateY: 14,
+            skewX: -6,
+            opacity: 0
+          },
+          {
+            y: 0,
+            z: 0,
+            rotateX: 0,
+            rotateY: 0,
+            skewX: 0,
+            opacity: 1,
+            stagger: 0.06,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: line,
+              start: "top 92%",
+              end: "top 50%",
+              scrub: 0.75
+            }
+          }
+        );
+      }
+    });
   }
 })();

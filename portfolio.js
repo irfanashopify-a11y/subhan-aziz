@@ -305,7 +305,16 @@
 
       if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
         const words = heading.querySelectorAll(".word-3d");
-        window.gsap.fromTo(
+        const tl = window.gsap.timeline({
+          scrollTrigger: {
+            trigger: line,
+            start: "top 92%",
+            end: "bottom 10%",
+            scrub: 0.75
+          }
+        });
+
+        tl.fromTo(
           words,
           {
             y: 62,
@@ -322,16 +331,23 @@
             rotateY: 0,
             skewX: 0,
             opacity: 1,
-            stagger: 0.06,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: line,
-              start: "top 92%",
-              end: "top 50%",
-              scrub: 0.75
-            }
+            stagger: 0.05,
+            duration: 0.4,
+            ease: "power3.out"
           }
-        );
+        )
+          .to(words, { duration: 0.2 })
+          .to(words, {
+            y: -62,
+            z: -95,
+            rotateX: 68,
+            rotateY: -14,
+            skewX: 6,
+            opacity: 0,
+            stagger: 0.05,
+            duration: 0.4,
+            ease: "power3.in"
+          });
       }
     });
   }

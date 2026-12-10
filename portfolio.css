@@ -343,13 +343,13 @@ body {
 
 /* ==================== SHARP 3D SCROLL ABOUT SECTION ==================== */
 .about-3d-section {
-  padding: 96px 0 110px;
+  padding: 120px 0 160px;
 }
 
 .about-3d-list {
   display: flex;
   flex-direction: column;
-  gap: 44px;
+  gap: 110px;
 }
 
 .about-3d-line {
@@ -357,7 +357,7 @@ body {
   grid-template-columns: 46px 1fr;
   align-items: baseline;
   gap: 18px;
-  padding-bottom: 34px;
+  padding-bottom: 54px;
   border-bottom: 1px solid var(--border);
   perspective: 1100px;
 }
@@ -378,7 +378,7 @@ body {
   font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(26px, 4.1vw, 52px);
   font-weight: 800;
-  line-height: 1.12;
+  line-height: 1.24;
   letter-spacing: -0.03em;
   color: var(--ink);
   transform-style: preserve-3d;
@@ -388,10 +388,18 @@ body {
   display: inline-block;
   perspective: 900px;
   transform-style: preserve-3d;
+  margin: 3px 1px;
 }
 
 .word-3d {
   display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.28));
+  box-shadow:
+    0 0 20px rgba(255, 255, 255, 0.85),
+    0 4px 14px rgba(255, 255, 255, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transform-origin: 50% 80% -20px;
   will-change: transform, opacity;
   text-shadow:
@@ -402,6 +410,11 @@ body {
 
 .word-3d.accent {
   color: var(--blue);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.46));
+  box-shadow:
+    0 0 24px rgba(255, 255, 255, 0.95),
+    0 6px 18px rgba(37, 99, 235, 0.14),
+    inset 0 1px 0 #ffffff;
   text-shadow:
     0 1px 0 rgba(29, 78, 216, 0.35),
     0 2px 0 rgba(29, 78, 216, 0.2),

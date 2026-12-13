@@ -341,33 +341,64 @@ body {
   opacity: 0.65;
 }
 
-/* ==================== TRANSPARENT WAVE + KEYBOARD TYPING ABOUT SECTION ==================== */
-.about-3d-section {
-  padding: 120px 0 180px;
+/* ==================== FIXED PINNED STAGE + KEYBOARD TYPING OVER WATER WAVES ==================== */
+.about-stage-section {
+  position: relative;
+  height: 680vh;
+  padding: 0;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-top: none;
 }
 
-.about-3d-list {
+.about-stage-sticky {
+  position: sticky;
+  top: 75px;
+  height: calc(100vh - 75px);
   display: flex;
-  flex-direction: column;
-  gap: 120px;
+  align-items: center;
+  background: transparent;
 }
 
-.about-3d-line {
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  align-items: baseline;
-  gap: 18px;
-  padding-bottom: 36px;
-  border-bottom: none;
-  animation: waterWaveFloat 5.2s ease-in-out infinite;
+.about-stage-box {
+  max-width: 980px;
+  width: 100%;
+  background: transparent;
+  animation: waterWaveFloat 5.5s ease-in-out infinite;
 }
 
-.about-3d-line:nth-child(even) {
-  animation-delay: -2.4s;
+.about-stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.about-stage-progress {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--blue);
+}
+
+.about-stage-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-stage-dot {
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.18);
+  transition: background 0.3s ease, width 0.3s ease;
+}
+
+.about-stage-dot.active {
+  width: 38px;
+  background: var(--blue);
 }
 
 @keyframes waterWaveFloat {
@@ -380,21 +411,14 @@ body {
   }
 }
 
-.about-3d-num {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: var(--blue);
-}
-
 .about-3d-text {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(26px, 4.1vw, 52px);
+  font-size: clamp(28px, 4.4vw, 56px);
   font-weight: 800;
-  line-height: 1.24;
+  line-height: 1.22;
   letter-spacing: -0.03em;
   color: var(--ink);
-  min-height: 1.3em;
+  min-height: 2.6em;
 }
 
 .type-char.accent {
@@ -407,7 +431,6 @@ body {
   margin-left: 3px;
   font-weight: 400;
   color: var(--blue);
-  opacity: 0;
   animation: cursorBlink 0.75s steps(2, start) infinite;
 }
 

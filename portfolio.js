@@ -274,80 +274,68 @@
         .join("");
     }
 
-    // 3D Word-by-Word Scroll Animation for About Subhan lines
+    // Scroll-Driven Keyboard Typing (In & Out) for About Subhan lines
     const aboutLines = document.querySelectorAll(".about-3d-line");
     aboutLines.forEach((line) => {
       const heading = line.querySelector(".about-3d-text");
       if (!heading) return;
 
+      const charSpans = [];
       const frag = document.createDocumentFragment();
+
       heading.childNodes.forEach((node) => {
         const isAccent = node.nodeType === 1 && node.classList.contains("accent");
-        const words = node.textContent.split(/(\s+)/);
-        words.forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) {
-            frag.appendChild(document.createTextNode(" "));
-          } else {
-            const wrap = document.createElement("span");
-            wrap.className = "word-3d-wrap";
-            const inner = document.createElement("span");
-            inner.className = isAccent ? "word-3d accent" : "word-3d";
-            inner.textContent = part;
-            wrap.appendChild(inner);
-            frag.appendChild(wrap);
-          }
+        const chars = Array.from(node.textContent || "");
+        chars.forEach((ch) => {
+          const span = document.createElement("span");
+          span.className = isAccent ? "type-char accent" : "type-char";
+          span.textContent = ch;
+          span.style.display = "none";
+          charSpans.push(span);
+          frag.appendChild(span);
         });
       });
+
+      const cursor = document.createElement("span");
+      cursor.className = "typing-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      cursor.textContent = "|";
+      frag.appendChild(cursor);
 
       heading.innerHTML = "";
       heading.appendChild(frag);
 
-      if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
-        const words = heading.querySelectorAll(".word-3d");
-        const tl = window.gsap.timeline({
-          scrollTrigger: {
-            trigger: line,
-            start: "top 92%",
-            end: "bottom 10%",
-            scrub: 0.75
+      const total = charSpans.length;
+      if (!total) return;
+
+      function setVisibleCount(count) {
+        for (let i = 0; i < total; i++) {
+          charSpans[i].style.display = i < count ? "inline" : "none";
+        }
+        cursor.style.opacity = count > 0 ? "1" : "0";
+      }
+
+      if (typeof window.ScrollTrigger !== "undefined") {
+        window.ScrollTrigger.create({
+          trigger: line,
+          start: "top 92%",
+          end: "bottom 14%",
+          scrub: true,
+          onUpdate: (self) => {
+            const p = self.progress;
+            let count = 0;
+            if (p < 0.4) {
+              count = Math.round((p / 0.4) * total);
+            } else if (p <= 0.62) {
+              count = total;
+            } else {
+              count = Math.round(((1 - p) / 0.38) * total);
+            }
+            setVisibleCount(Math.max(0, Math.min(total, count)));
           }
         });
-
-        tl.fromTo(
-          words,
-          {
-            y: 62,
-            z: -95,
-            rotateX: -68,
-            rotateY: 14,
-            skewX: -6,
-            opacity: 0
-          },
-          {
-            y: 0,
-            z: 0,
-            rotateX: 0,
-            rotateY: 0,
-            skewX: 0,
-            opacity: 1,
-            stagger: 0.05,
-            duration: 0.4,
-            ease: "power3.out"
-          }
-        )
-          .to(words, { duration: 0.2 })
-          .to(words, {
-            y: -62,
-            z: -95,
-            rotateX: 68,
-            rotateY: -14,
-            skewX: 6,
-            opacity: 0,
-            stagger: 0.05,
-            duration: 0.4,
-            ease: "power3.in"
-          });
+      } else {
+        setVisibleCount(total);
       }
     });
   }

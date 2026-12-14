@@ -690,14 +690,71 @@
       requestAnimationFrame(renderArc);
     }
 
-    const copyResumeBtn = document.getElementById("copy-resume-btn");
-    if (copyResumeBtn) {
-      copyResumeBtn.addEventListener("click", () => {
-        const resumeUrl = new URL("Subhan_Aziz_Resume_Shopify_Expert.pdf", window.location.href).href;
-        navigator.clipboard.writeText(resumeUrl).then(() => {
-          showToast("Resume link copied!");
-        });
-      });
+    // ==================== 6. SCROLLING 3D PILLS SECTION ====================
+    const pillsRows = [
+      {
+        el: document.getElementById("pills-row-1"),
+        items: [
+          { label: "Shopify 2.0", accent: true },
+          { label: "Liquid Architecture", accent: false },
+          { label: "CRO Audits", accent: false },
+          { label: "$245K+ Monthly GMV", accent: true },
+          { label: "Figma to Shopify", accent: false },
+          { label: "High-Converting PDPs", accent: false }
+        ]
+      },
+      {
+        el: document.getElementById("pills-row-2"),
+        items: [
+          { label: "Technical SEO", accent: false },
+          { label: "TikTok Shop Pro", accent: true },
+          { label: "Klaviyo Email Flows", accent: false },
+          { label: "98% Client Satisfaction", accent: true },
+          { label: "Speed Optimization", accent: false },
+          { label: "A/B Split Testing", accent: false }
+        ]
+      },
+      {
+        el: document.getElementById("pills-row-3"),
+        items: [
+          { label: "eBay Multi-Channel", accent: true },
+          { label: "Custom Theme Sections", accent: false },
+          { label: "Cart Drawer Upsells", accent: false },
+          { label: "18.09% Klaviyo CR", accent: true },
+          { label: "21.7% Search CTR", accent: false },
+          { label: "8+ Years Experience", accent: false }
+        ]
+      }
+    ];
+
+    pillsRows.forEach((row) => {
+      if (!row.el) return;
+      const html = row.items
+        .map(
+          (item) => `
+          <span class="pill-3d${item.accent ? " pill-3d--accent" : ""}">
+            <span class="pill-3d-dot"></span>
+            ${escapeHtml(item.label)}
+          </span>`
+        )
+        .join("");
+      // Duplicate track twice for seamless infinite scroll loop
+      row.el.innerHTML = html + html;
+    });
+
+    const pillsStage = document.getElementById("pills-3d-stage");
+    if (pillsStage) {
+      window.addEventListener(
+        "scroll",
+        () => {
+          const rect = pillsStage.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            const p = (rect.top / window.innerHeight - 0.5) * 10;
+            pillsStage.style.transform = `perspective(1100px) rotateX(${p.toFixed(2)}deg)`;
+          }
+        },
+        { passive: true }
+      );
     }
   }
 })();

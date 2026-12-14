@@ -274,188 +274,89 @@
         .join("");
     }
 
-    // Fixed-Position Pinned Stage + Smooth Scroll Keyboard Typing (In & Out)
+    // Smooth Keyboard Typing Paragraph for About Subhan (no excessive scrolling)
     const stageSection = document.getElementById("about-subhan");
     const stageDisplay = document.getElementById("about-stage-display");
-    const stageProgressEl = document.getElementById("about-stage-progress");
-    const stageDotsEl = document.getElementById("about-stage-dots");
 
     if (stageSection && stageDisplay) {
-      const points = [
-        [
-          { text: "Subhan Aziz", accent: true },
-          { text: " — 8+ Years Scaling 7-Figure eCommerce Brands.", accent: false }
-        ],
-        [
-          { text: "Shopify", accent: true },
-          { text: " 2.0 & Liquid Architect Crafting High-Converting Storefronts.", accent: false }
-        ],
-        [
-          { text: "CRO", accent: true },
-          { text: " Specialist Turning Store Traffic Into Predictable Revenue.", accent: false }
-        ],
-        [
-          { text: "TikTok Shop", accent: true },
-          { text: " Pro Driving Viral Discovery & Daily Orders.", accent: false }
-        ],
-        [
-          { text: "Technical & On-Page ", accent: false },
-          { text: "SEO", accent: true },
-          { text: " Built For #1 Organic Rankings.", accent: false }
-        ],
-        [
-          { text: "eBay", accent: true },
-          { text: " Multi-Channel Strategist Maximizing Global Marketplace GMV.", accent: false }
-        ]
+      const segments = [
+        { text: "I'm ", accent: false },
+        { text: "Subhan Aziz", accent: true },
+        { text: " — a ", accent: false },
+        { text: "Shopify 2.0 & Liquid Architect", accent: true },
+        { text: " with 8+ years of experience scaling 7-figure eCommerce brands. I specialize in ", accent: false },
+        { text: "Conversion Rate Optimization (CRO)", accent: true },
+        { text: ", ", accent: false },
+        { text: "Technical & On-Page SEO", accent: true },
+        { text: ", ", accent: false },
+        { text: "TikTok Shop", accent: true },
+        { text: " growth, and ", accent: false },
+        { text: "eBay", accent: true },
+        { text: " multi-channel strategy — turning store traffic into predictable revenue.", accent: false }
       ];
 
-      // Flatten each point into character tokens
-      const tokenized = points.map((segments) => {
-        const chars = [];
-        segments.forEach((seg) => {
-          Array.from(seg.text).forEach((ch) => {
-            chars.push({ ch, accent: seg.accent });
-          });
-        });
-        return chars;
-      });
-
-      if (stageDotsEl) {
-        stageDotsEl.innerHTML = points
-          .map((_, i) => `<span class="about-stage-dot${i === 0 ? " active" : ""}"></span>`)
-          .join("");
-      }
-
-      let activeIdx = -1;
-      let charSpans = [];
-      let cursorEl = null;
-
-      function mountPoint(idx) {
-        if (idx === activeIdx) return;
-        activeIdx = idx;
-        charSpans = [];
-        const frag = document.createDocumentFragment();
-        tokenized[idx].forEach((token) => {
+      const charSpans = [];
+      const frag = document.createDocumentFragment();
+      segments.forEach((seg) => {
+        Array.from(seg.text).forEach((ch) => {
           const span = document.createElement("span");
-          span.className = token.accent ? "type-char accent" : "type-char";
-          span.textContent = token.ch;
+          span.className = seg.accent ? "type-char accent" : "type-char";
+          span.textContent = ch;
           span.style.display = "none";
           charSpans.push(span);
           frag.appendChild(span);
         });
-        cursorEl = document.createElement("span");
-        cursorEl.className = "typing-cursor";
-        cursorEl.setAttribute("aria-hidden", "true");
-        cursorEl.textContent = "|";
-        frag.appendChild(cursorEl);
+      });
 
-        stageDisplay.innerHTML = "";
-        stageDisplay.appendChild(frag);
+      const cursorEl = document.createElement("span");
+      cursorEl.className = "typing-cursor";
+      cursorEl.setAttribute("aria-hidden", "true");
+      cursorEl.textContent = "|";
+      frag.appendChild(cursorEl);
 
-        if (stageProgressEl) {
-          stageProgressEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(points.length).padStart(2, "0")}`;
+      stageDisplay.innerHTML = "";
+      stageDisplay.appendChild(frag);
+
+      let started = false;
+      function startTyping() {
+        if (started) return;
+        started = true;
+        let idx = 0;
+        let lastTime = 0;
+        const msPerChar = 22;
+
+        function step(now) {
+          if (!lastTime) lastTime = now;
+          if (now - lastTime >= msPerChar) {
+            lastTime = now;
+            if (idx < charSpans.length) {
+              charSpans[idx].style.display = "inline";
+              idx++;
+            }
+          }
+          if (idx < charSpans.length) {
+            requestAnimationFrame(step);
+          }
         }
-        if (stageDotsEl) {
-          stageDotsEl.querySelectorAll(".about-stage-dot").forEach((dot, dIdx) => {
-            dot.classList.toggle("active", dIdx === idx);
-          });
-        }
+        requestAnimationFrame(step);
       }
 
-      mountPoint(0);
-
-      let targetIdx = 0;
-      let targetChars = 0;
-      let currentChars = 0;
-      let lastRenderedChars = -1;
-
-      function updateTargetFromScroll() {
-        const rect = stageSection.getBoundingClientRect();
-        const stickyTop = 75;
-        const scrollable = Math.max(stageSection.offsetHeight - window.innerHeight + stickyTop, 1);
-
-        // Before sticky locks: smoothly type in Point 01 as section enters viewport
-        if (rect.top > stickyTop) {
-          const enterRatio = Math.min(Math.max((window.innerHeight - rect.top) / (window.innerHeight - stickyTop), 0), 1);
-          targetIdx = 0;
-          targetChars = Math.round(enterRatio * tokenized[0].length);
-          return;
-        }
-
-        const scrolled = Math.min(Math.max(stickyTop - rect.top, 0), scrollable);
-        const totalProgress = Math.min(Math.max(scrolled / scrollable, 0), 0.9999);
-        const slice = totalProgress * points.length;
-        const idx = Math.min(Math.floor(slice), points.length - 1);
-        const localP = slice - idx;
-        const len = tokenized[idx].length;
-
-        targetIdx = idx;
-
-        // Point 01 starts already typed & holds first, then untypes at end of slice 0
-        if (idx === 0) {
-          if (localP <= 0.72) {
-            targetChars = len;
-          } else {
-            targetChars = Math.round(((1 - localP) / 0.28) * len);
-          }
-          return;
-        }
-
-        // Last point types in smoothly and stays visible
-        if (idx === points.length - 1) {
-          if (localP < 0.35) {
-            targetChars = Math.round((localP / 0.35) * len);
-          } else {
-            targetChars = len;
-          }
-          return;
-        }
-
-        // Middle points: smooth type in (0-28%), long hold (28-76%), smooth untype (76-100%)
-        if (localP < 0.28) {
-          targetChars = Math.round((localP / 0.28) * len);
-        } else if (localP <= 0.76) {
-          targetChars = len;
-        } else {
-          targetChars = Math.round(((1 - localP) / 0.24) * len);
-        }
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                startTyping();
+                observer.disconnect();
+              }
+            });
+          },
+          { threshold: 0.2 }
+        );
+        observer.observe(stageSection);
+      } else {
+        startTyping();
       }
-
-      // Smooth time-smoothed typing loop (never jerky/fast even on quick scroll)
-      function tickTyping() {
-        updateTargetFromScroll();
-
-        if (targetIdx !== activeIdx) {
-          // Untype remaining chars smoothly before switching to next point
-          if (currentChars > 0) {
-            currentChars = Math.max(0, currentChars - 2.2);
-          } else {
-            mountPoint(targetIdx);
-            lastRenderedChars = -1;
-          }
-        } else {
-          const diff = targetChars - currentChars;
-          if (Math.abs(diff) <= 0.6) {
-            currentChars = targetChars;
-          } else {
-            // Smooth max step per frame so typing feels natural & unhurried
-            const step = Math.sign(diff) * Math.min(Math.abs(diff) * 0.16, 1.35);
-            currentChars += step;
-          }
-        }
-
-        const count = Math.max(0, Math.min(charSpans.length, Math.round(currentChars)));
-        if (count !== lastRenderedChars) {
-          lastRenderedChars = count;
-          for (let i = 0; i < charSpans.length; i++) {
-            charSpans[i].style.display = i < count ? "inline" : "none";
-          }
-        }
-
-        requestAnimationFrame(tickTyping);
-      }
-
-      requestAnimationFrame(tickTyping);
     }
   }
 })();

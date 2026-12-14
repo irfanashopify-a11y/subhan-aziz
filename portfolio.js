@@ -298,14 +298,21 @@
       const charSpans = [];
       const frag = document.createDocumentFragment();
       segments.forEach((seg) => {
+        const container = seg.accent ? document.createElement("span") : frag;
+        if (seg.accent) {
+          container.className = "accent-phrase";
+        }
         Array.from(seg.text).forEach((ch) => {
           const span = document.createElement("span");
           span.className = seg.accent ? "type-char accent" : "type-char";
           span.textContent = ch;
           span.style.display = "none";
           charSpans.push(span);
-          frag.appendChild(span);
+          container.appendChild(span);
         });
+        if (seg.accent) {
+          frag.appendChild(container);
+        }
       });
 
       const cursorEl = document.createElement("span");
@@ -317,13 +324,14 @@
       stageDisplay.innerHTML = "";
       stageDisplay.appendChild(frag);
 
+      const aboutFrame = stageSection.querySelector(".about-frame");
       let started = false;
       function startTyping() {
         if (started) return;
         started = true;
         let idx = 0;
         let lastTime = 0;
-        const msPerChar = 22;
+        const msPerChar = 18;
 
         function step(now) {
           if (!lastTime) lastTime = now;
@@ -336,9 +344,18 @@
           }
           if (idx < charSpans.length) {
             requestAnimationFrame(step);
+          } else if (aboutFrame) {
+            aboutFrame.classList.add("is-typed");
           }
         }
         requestAnimationFrame(step);
+      }
+
+      function checkVisibility() {
+        const rect = stageSection.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+          startTyping();
+        }
       }
 
       if ("IntersectionObserver" in window) {
@@ -351,15 +368,15 @@
               }
             });
           },
-          { threshold: 0.2 }
+          { threshold: 0.05 }
         );
         observer.observe(stageSection);
-      } else {
-        startTyping();
       }
 
+      window.addEventListener("scroll", checkVisibility, { passive: true });
+      checkVisibility();
+
       // 3D Mouse-Tilt + Cursor Sheen on .about-frame
-      const aboutFrame = stageSection.querySelector(".about-frame");
       if (aboutFrame) {
         aboutFrame.addEventListener("mousemove", (e) => {
           const rect = aboutFrame.getBoundingClientRect();

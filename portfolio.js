@@ -504,5 +504,200 @@
         requestAnimationFrame(drawParticles);
       }
     }
+
+    // ==================== 5. CURVED ARC 5-CARD CAROUSEL + RESUME PILL ====================
+    const arcStage = document.getElementById("arc-stage");
+    if (arcStage) {
+      const arcItems = [
+        {
+          title: "Shopify 2.0",
+          num: "01",
+          tag: "subhanshopify-01",
+          bg: "#5685ce",
+          href: "shopify.html",
+          pattern: "grid-block"
+        },
+        {
+          title: "CRO & Funnels",
+          num: "02",
+          tag: "subhanshopify-02",
+          bg: "#c75d6b",
+          href: "shopify.html?filter=CRO",
+          pattern: "diamond-x"
+        },
+        {
+          title: "Technical SEO",
+          num: "03",
+          tag: "subhanshopify-03",
+          bg: "#a966f2",
+          href: "#about-subhan",
+          pattern: "bars"
+        },
+        {
+          title: "TikTok Shop",
+          num: "04",
+          tag: "subhanshopify-04",
+          bg: "#6ee976",
+          href: "#about-subhan",
+          pattern: "quad-arrows"
+        },
+        {
+          title: "eBay Scaling",
+          num: "05",
+          tag: "subhanshopify-05",
+          bg: "#d4b445",
+          href: "#about-subhan",
+          pattern: "halo"
+        },
+        {
+          spacer: true
+        }
+      ];
+
+      function buildPatternSvg(pattern) {
+        const dots = [];
+        const cols = 7;
+        const rows = 7;
+        const gap = 14;
+        const off = 18;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = off + c * gap;
+            const y = off + r * gap;
+            let op = 0.28;
+            if (pattern === "grid-block") {
+              if (r >= 4 && c <= 2) op = 0.95;
+              else if (r <= 2 && c >= 4) op = 0.72;
+            } else if (pattern === "diamond-x") {
+              if (r === c || r + c === 6) op = 0.95;
+            } else if (pattern === "bars") {
+              if (c % 2 === 0 && r >= (c === 2 ? 1 : 2)) op = 0.92;
+            } else if (pattern === "quad-arrows") {
+              if ((r === 3 || c === 3) && !(r === 3 && c === 3)) op = 0.95;
+              else if (Math.abs(r - 3) === 1 && Math.abs(c - 3) === 1) op = 0.85;
+            } else if (pattern === "halo") {
+              const d = Math.hypot(c - 3, r - 3);
+              if (d >= 2.1 && d <= 3.2) op = 0.95;
+            }
+            dots.push(`<circle cx="${x}" cy="${y}" r="4.2" fill="#ffffff" fill-opacity="${op}"/>`);
+          }
+        }
+        return `<svg viewBox="0 0 120 120" aria-hidden="true">${dots.join("")}</svg>`;
+      }
+
+      const cardEls = arcItems.map((item, idx) => {
+        if (item.spacer) {
+          const div = document.createElement("div");
+          div.className = "arc-card arc-card--spacer";
+          arcStage.appendChild(div);
+          return div;
+        }
+        const a = document.createElement("a");
+        a.className = "arc-card";
+        a.href = item.href;
+        a.style.background = item.bg;
+        a.innerHTML = `
+          <div class="arc-card-head">
+            <span>${escapeHtml(item.title)}</span>
+            <span class="arc-card-num">${escapeHtml(item.num)}</span>
+          </div>
+          <div class="arc-card-graphic">${buildPatternSvg(item.pattern)}</div>
+          <div class="arc-card-foot">${escapeHtml(item.tag)}</div>
+        `;
+        a.addEventListener("click", (e) => {
+          const total = arcItems.length;
+          let diff = idx - (currentOffset % total);
+          if (diff > total / 2) diff -= total;
+          if (diff < -total / 2) diff += total;
+          if (Math.abs(diff) > 0.35) {
+            e.preventDefault();
+            targetOffset += diff;
+          }
+        });
+        arcStage.appendChild(a);
+        return a;
+      });
+
+      let targetOffset = 2; // Start centered on card 03 (Technical SEO) so 01-05 fan symmetrically
+      let currentOffset = 2;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartOffset = 0;
+
+      arcStage.addEventListener("mousemove", (e) => {
+        if (isDragging) {
+          const dx = e.clientX - dragStartX;
+          targetOffset = dragStartOffset - dx / 180;
+          return;
+        }
+        const rect = arcStage.getBoundingClientRect();
+        const ratio = (e.clientX - rect.left) / rect.width - 0.5;
+        targetOffset = 2 + ratio * 3.6;
+      });
+
+      arcStage.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartOffset = targetOffset;
+      });
+      window.addEventListener("mouseup", () => {
+        isDragging = false;
+      });
+
+      arcStage.addEventListener(
+        "touchstart",
+        (e) => {
+          dragStartX = e.touches[0].clientX;
+          dragStartOffset = targetOffset;
+        },
+        { passive: true }
+      );
+      arcStage.addEventListener(
+        "touchmove",
+        (e) => {
+          const dx = e.touches[0].clientX - dragStartX;
+          targetOffset = dragStartOffset - dx / 160;
+        },
+        { passive: true }
+      );
+
+      function renderArc() {
+        currentOffset += (targetOffset - currentOffset) * 0.09;
+        const total = arcItems.length;
+        const radius = window.innerWidth < 640 ? 640 : 940;
+        const stepDeg = window.innerWidth < 640 ? 19 : 16.5;
+
+        cardEls.forEach((el, i) => {
+          let diff = ((i - currentOffset) % total + total) % total;
+          if (diff > total / 2) diff -= total;
+
+          const angleDeg = diff * stepDeg;
+          const rad = (angleDeg * Math.PI) / 180;
+          const x = Math.sin(rad) * radius;
+          const y = (1 - Math.cos(rad)) * radius;
+          const scale = Math.max(0.86, 1 - Math.abs(diff) * 0.04);
+          const zIndex = Math.round(20 - Math.abs(diff) * 3);
+          const opacity = Math.abs(diff) > 2.85 ? 0 : 1;
+
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          el.style.zIndex = String(zIndex);
+          el.style.opacity = String(opacity);
+        });
+
+        requestAnimationFrame(renderArc);
+      }
+
+      requestAnimationFrame(renderArc);
+    }
+
+    const copyResumeBtn = document.getElementById("copy-resume-btn");
+    if (copyResumeBtn) {
+      copyResumeBtn.addEventListener("click", () => {
+        const resumeUrl = new URL("Subhan_Aziz_Resume_Shopify_Expert.pdf", window.location.href).href;
+        navigator.clipboard.writeText(resumeUrl).then(() => {
+          showToast("Resume link copied!");
+        });
+      });
+    }
   }
 })();

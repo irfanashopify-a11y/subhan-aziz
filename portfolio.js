@@ -393,15 +393,15 @@
         });
       }
 
-      // White Particles Animation on Black 2nd Section
+      // Star-Type White Particles Animation on Full Black 2nd Section
       const pCanvas = document.getElementById("about-particles-canvas");
       if (pCanvas) {
         const ctx = pCanvas.getContext("2d");
         let w = 0;
         let h = 0;
         const mouse = { x: -9999, y: -9999 };
-        const particles = [];
-        const PARTICLE_COUNT = 95;
+        const stars = [];
+        const STAR_COUNT = 120;
 
         function resizeParticles() {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -415,15 +415,18 @@
         resizeParticles();
         window.addEventListener("resize", resizeParticles);
 
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-          particles.push({
-            x: Math.random() * (w || 1200),
-            y: Math.random() * (h || 500),
-            r: 0.9 + Math.random() * 2.1,
-            vx: (Math.random() - 0.5) * 0.35,
-            vy: -0.18 - Math.random() * 0.42,
-            alpha: 0.25 + Math.random() * 0.65,
-            phase: Math.random() * Math.PI * 2
+        for (let i = 0; i < STAR_COUNT; i++) {
+          const isSparkleStar = i % 3 === 0;
+          stars.push({
+            x: Math.random() * (w || 1400),
+            y: Math.random() * (h || 700),
+            size: isSparkleStar ? 2.6 + Math.random() * 3.4 : 0.7 + Math.random() * 1.4,
+            isSparkle: isSparkleStar,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -0.1 - Math.random() * 0.28,
+            alpha: 0.35 + Math.random() * 0.65,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.0018 + Math.random() * 0.0028
           });
         }
 
@@ -438,36 +441,62 @@
           mouse.y = -9999;
         });
 
+        function drawFourPointStar(cx, cy, outerR, alpha) {
+          const innerR = outerR * 0.26;
+          ctx.save();
+          ctx.beginPath();
+          for (let j = 0; j < 8; j++) {
+            const r = j % 2 === 0 ? outerR : innerR;
+            const angle = (j * Math.PI) / 4;
+            const px = cx + Math.cos(angle) * r;
+            const py = cy + Math.sin(angle) * r;
+            if (j === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.shadowColor = "rgba(255, 255, 255, 0.95)";
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.restore();
+        }
+
         function drawParticles(t) {
           ctx.clearRect(0, 0, w, h);
-          for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            s.x += s.vx;
+            s.y += s.vy;
 
-            const dx = p.x - mouse.x;
-            const dy = p.y - mouse.y;
+            const dx = s.x - mouse.x;
+            const dy = s.y - mouse.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 110 && dist > 0.1) {
-              const push = ((110 - dist) / 110) * 1.4;
-              p.x += (dx / dist) * push;
-              p.y += (dy / dist) * push;
+            if (dist < 120 && dist > 0.1) {
+              const push = ((120 - dist) / 120) * 1.5;
+              s.x += (dx / dist) * push;
+              s.y += (dy / dist) * push;
             }
 
-            if (p.y < -10) {
-              p.y = h + 10;
-              p.x = Math.random() * w;
+            if (s.y < -12) {
+              s.y = h + 12;
+              s.x = Math.random() * w;
             }
-            if (p.x < -10) p.x = w + 10;
-            if (p.x > w + 10) p.x = -10;
+            if (s.x < -12) s.x = w + 12;
+            if (s.x > w + 12) s.x = -12;
 
-            const twinkle = 0.65 + 0.35 * Math.sin(t * 0.002 + p.phase);
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 255, 255, ${(p.alpha * twinkle).toFixed(3)})`;
-            ctx.shadowColor = "rgba(255, 255, 255, 0.85)";
-            ctx.shadowBlur = 8;
-            ctx.fill();
+            const twinkle = 0.45 + 0.55 * Math.sin(t * s.speed + s.phase);
+            const a = s.alpha * twinkle;
+
+            if (s.isSparkle) {
+              drawFourPointStar(s.x, s.y, s.size * (0.8 + 0.3 * twinkle), a);
+            } else {
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+              ctx.shadowColor = "rgba(255, 255, 255, 0.7)";
+              ctx.shadowBlur = 5;
+              ctx.fill();
+            }
           }
           requestAnimationFrame(drawParticles);
         }

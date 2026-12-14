@@ -485,12 +485,16 @@ body {
   opacity: 0.65;
 }
 
-/* ==================== BLACK BG + WHITE PARTICLES + WHITE TEXT ABOUT SECTION ==================== */
+/* ==================== FULL-BLEED BLACK BG + STAR PARTICLES + WHITE TEXT ==================== */
 .about-stage-section {
   position: relative;
   overflow: hidden;
-  padding: 100px 0 120px;
-  background: #06080d;
+  width: 100%;
+  min-height: 82vh;
+  display: flex;
+  align-items: center;
+  padding: 110px 0 130px;
+  background: #000000;
   color: #f8fafc;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -514,68 +518,15 @@ body {
 
 .about-frame {
   position: relative;
-  max-width: 1020px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 40px 48px;
-  border-left: 3px solid #60a5fa;
-  border-right: 3px solid #60a5fa;
-  border-top: 1px solid rgba(96, 165, 250, 0.25);
-  border-bottom: 1px solid rgba(96, 165, 250, 0.25);
-  border-radius: 4px;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.08),
-    rgba(6, 8, 13, 0.35) 70%
-  );
-  box-shadow:
-    -10px 0 28px rgba(96, 165, 250, 0.18),
-    10px 0 28px rgba(96, 165, 250, 0.18);
+  padding: 20px 8px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
   transform-style: preserve-3d;
-  transition: transform 0.22s ease-out, box-shadow 0.3s ease;
+  transition: transform 0.22s ease-out;
   will-change: transform;
-  overflow: hidden;
-}
-
-.about-frame:hover {
-  box-shadow:
-    -14px 0 36px rgba(96, 165, 250, 0.32),
-    14px 0 36px rgba(96, 165, 250, 0.32);
-}
-
-.about-frame::before,
-.about-frame::after {
-  content: "";
-  position: absolute;
-  top: -45%;
-  width: 3px;
-  height: 45%;
-  background: linear-gradient(180deg, transparent, #60a5fa, #ffffff, #2563eb, transparent);
-  box-shadow: 0 0 14px rgba(255, 255, 255, 0.9);
-  pointer-events: none;
-  animation: borderShimmer 3.4s ease-in-out infinite;
-}
-
-.about-frame::before {
-  left: -3px;
-}
-
-.about-frame::after {
-  right: -3px;
-  animation-delay: -1.7s;
-}
-
-@keyframes borderShimmer {
-  0% {
-    top: -45%;
-    opacity: 0.2;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    top: 105%;
-    opacity: 0.2;
-  }
 }
 
 .about-kicker {
@@ -996,6 +947,22 @@ body {
   padding: 28px 0;
   background: rgba(220, 234, 254, 0.5);
   backdrop-filter: blur(8px);
+}
+
+body[data-page="expertise"] .footer {
+  background: #000000;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: none;
+}
+
+body[data-page="expertise"] .footer-inner {
+  color: rgba(248, 250, 252, 0.65);
+}
+
+body[data-page="expertise"] .footer .btn-ghost {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .footer-inner {

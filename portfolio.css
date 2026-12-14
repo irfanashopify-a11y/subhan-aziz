@@ -171,15 +171,13 @@ body {
   padding: 0 24px;
 }
 
-/* ==================== NAVBAR / MENU ==================== */
+/* ==================== FLOATING DARK-CAPSULE NAVBAR ==================== */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(220, 234, 254, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
+  background: transparent;
+  padding: 20px 0 8px;
 }
 
 .nav-inner {
@@ -187,90 +185,137 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 74px;
-  padding: 12px 0;
 }
 
-.brand-mark {
+.brand-wordmark {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.brand-wordmark:hover {
+  opacity: 0.7;
+}
+
+.nav-capsule {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--ink);
-  flex-shrink: 0;
-}
-
-.brand-monogram {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--ink);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.65);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: -0.02em;
-}
-
-.brand-name {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.brand-name span:first-child {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-}
-
-.brand-name span:last-child {
-  font-size: 11px;
-  color: var(--text-dim);
+  gap: 20px;
+  padding: 12px 22px;
+  border-radius: 6px;
+  background: rgba(24, 28, 36, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(9, 13, 22, 0.16);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 22px;
   list-style: none;
   margin: 0;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.42);
-  border: 1px solid var(--border);
+  padding: 0;
 }
 
 .nav-links a {
   display: inline-flex;
   align-items: center;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(248, 250, 252, 0.86);
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
-.nav-links a:hover {
-  background: rgba(255, 255, 255, 0.72);
-}
-
+.nav-links a:hover,
 .nav-links a.active {
-  background: var(--ink);
   color: #ffffff;
 }
 
-.nav-actions {
-  display: flex;
+.nav-links .plus {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.nav-contact-bracket {
+  gap: 12px !important;
+  color: #ffffff !important;
+}
+
+.nav-contact-bracket .bracket {
+  font-size: 15px;
+  font-weight: 300;
+  opacity: 0.75;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-contact-bracket:hover .bracket:first-child {
+  transform: translateX(-2px);
+  opacity: 1;
+}
+
+.nav-contact-bracket:hover .bracket:last-child {
+  transform: translateX(2px);
+  opacity: 1;
+}
+
+.nav-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0;
+}
+
+.nav-utils {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.nav-utils a {
+  color: rgba(248, 250, 252, 0.6);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.nav-utils a:hover,
+.nav-utils a.active {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nav-utils .util-sep {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+@media (max-width: 768px) {
+  .nav-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .nav-capsule {
+    width: 100%;
+    justify-content: space-between;
+    padding: 10px 14px;
+    gap: 12px;
+    overflow-x: auto;
+  }
+  .nav-links {
+    gap: 14px;
+  }
 }
 
 /* ==================== BUTTONS ==================== */
@@ -865,18 +910,6 @@ body {
 .toast.show {
   opacity: 1;
   transform: translateY(0);
-}
-
-@media (max-width: 1024px) {
-  .nav-inner {
-    flex-wrap: wrap;
-  }
-  .nav-links {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    justify-content: flex-start;
-  }
 }
 
 @media (max-width: 768px) {

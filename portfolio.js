@@ -357,6 +357,24 @@
       } else {
         startTyping();
       }
+
+      // 3D Mouse-Tilt + Cursor Sheen on .about-frame
+      const aboutFrame = stageSection.querySelector(".about-frame");
+      if (aboutFrame) {
+        aboutFrame.addEventListener("mousemove", (e) => {
+          const rect = aboutFrame.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rotY = (px - 0.5) * 7;
+          const rotX = -(py - 0.5) * 5;
+          aboutFrame.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+          aboutFrame.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+          aboutFrame.style.transform = `perspective(1100px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        });
+        aboutFrame.addEventListener("mouseleave", () => {
+          aboutFrame.style.transform = "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+        });
+      }
     }
   }
 })();

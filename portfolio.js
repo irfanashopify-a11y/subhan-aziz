@@ -505,7 +505,7 @@
       }
     }
 
-    // ==================== 5. CURVED ARC 5-CARD CAROUSEL + RESUME PILL ====================
+    // ==================== 5. CURVED 3D ARC 5-CARD CAROUSEL (AUTO + MANUAL) ====================
     const arcStage = document.getElementById("arc-stage");
     if (arcStage) {
       const arcItems = [
@@ -513,7 +513,7 @@
           title: "Shopify 2.0",
           num: "01",
           tag: "subhanshopify-01",
-          bg: "#5685ce",
+          bg: "linear-gradient(155deg, #22c55e, #15803d)",
           href: "shopify.html",
           pattern: "grid-block"
         },
@@ -521,7 +521,7 @@
           title: "CRO & Funnels",
           num: "02",
           tag: "subhanshopify-02",
-          bg: "#c75d6b",
+          bg: "linear-gradient(155deg, #a855f7, #7e22ce)",
           href: "shopify.html?filter=CRO",
           pattern: "diamond-x"
         },
@@ -529,7 +529,7 @@
           title: "Technical SEO",
           num: "03",
           tag: "subhanshopify-03",
-          bg: "#a966f2",
+          bg: "linear-gradient(155deg, #3b82f6, #1d4ed8)",
           href: "#about-subhan",
           pattern: "bars"
         },
@@ -537,7 +537,7 @@
           title: "TikTok Shop",
           num: "04",
           tag: "subhanshopify-04",
-          bg: "#6ee976",
+          bg: "linear-gradient(155deg, #18181b, #050507)",
           href: "#about-subhan",
           pattern: "quad-arrows"
         },
@@ -545,12 +545,9 @@
           title: "eBay Scaling",
           num: "05",
           tag: "subhanshopify-05",
-          bg: "#d4b445",
+          bg: "linear-gradient(155deg, #ef4444, #b91c1c)",
           href: "#about-subhan",
           pattern: "halo"
-        },
-        {
-          spacer: true
         }
       ];
 
@@ -585,13 +582,15 @@
         return `<svg viewBox="0 0 120 120" aria-hidden="true">${dots.join("")}</svg>`;
       }
 
+      let targetOffset = 2;
+      let currentOffset = 2;
+      let isDragging = false;
+      let isHovering = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartOffset = 0;
+
       const cardEls = arcItems.map((item, idx) => {
-        if (item.spacer) {
-          const div = document.createElement("div");
-          div.className = "arc-card arc-card--spacer";
-          arcStage.appendChild(div);
-          return div;
-        }
         const a = document.createElement("a");
         a.className = "arc-card";
         a.href = item.href;
@@ -605,10 +604,13 @@
           <div class="arc-card-foot">${escapeHtml(item.tag)}</div>
         `;
         a.addEventListener("click", (e) => {
+          if (dragMoved) {
+            e.preventDefault();
+            return;
+          }
           const total = arcItems.length;
-          let diff = idx - (currentOffset % total);
+          let diff = ((idx - currentOffset) % total + total) % total;
           if (diff > total / 2) diff -= total;
-          if (diff < -total / 2) diff += total;
           if (Math.abs(diff) > 0.35) {
             e.preventDefault();
             targetOffset += diff;
@@ -618,35 +620,47 @@
         return a;
       });
 
-      let targetOffset = 2; // Start centered on card 03 (Technical SEO) so 01-05 fan symmetrically
-      let currentOffset = 2;
-      let isDragging = false;
-      let dragStartX = 0;
-      let dragStartOffset = 0;
-
-      arcStage.addEventListener("mousemove", (e) => {
-        if (isDragging) {
-          const dx = e.clientX - dragStartX;
-          targetOffset = dragStartOffset - dx / 180;
-          return;
-        }
-        const rect = arcStage.getBoundingClientRect();
-        const ratio = (e.clientX - rect.left) / rect.width - 0.5;
-        targetOffset = 2 + ratio * 3.6;
+      arcStage.addEventListener("mouseenter", () => {
+        isHovering = true;
+      });
+      arcStage.addEventListener("mouseleave", () => {
+        isHovering = false;
       });
 
       arcStage.addEventListener("mousedown", (e) => {
         isDragging = true;
+        dragMoved = false;
         dragStartX = e.clientX;
         dragStartOffset = targetOffset;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 5) dragMoved = true;
+        targetOffset = dragStartOffset - dx / 170;
       });
       window.addEventListener("mouseup", () => {
         isDragging = false;
       });
 
+      // Horizontal trackpad / Shift+wheel manual scroll
+      arcStage.addEventListener(
+        "wheel",
+        (e) => {
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+          if (delta !== 0) {
+            e.preventDefault();
+            targetOffset += delta * 0.0032;
+          }
+        },
+        { passive: false }
+      );
+
       arcStage.addEventListener(
         "touchstart",
         (e) => {
+          isDragging = true;
+          dragMoved = false;
           dragStartX = e.touches[0].clientX;
           dragStartOffset = targetOffset;
         },
@@ -656,16 +670,25 @@
         "touchmove",
         (e) => {
           const dx = e.touches[0].clientX - dragStartX;
-          targetOffset = dragStartOffset - dx / 160;
+          if (Math.abs(dx) > 5) dragMoved = true;
+          targetOffset = dragStartOffset - dx / 150;
         },
         { passive: true }
       );
+      arcStage.addEventListener("touchend", () => {
+        isDragging = false;
+      });
 
       function renderArc() {
-        currentOffset += (targetOffset - currentOffset) * 0.09;
+        // Gentle auto-scroll when user isn't dragging or hovering a card
+        if (!isDragging && !isHovering) {
+          targetOffset += 0.0036;
+        }
+
+        currentOffset += (targetOffset - currentOffset) * 0.08;
         const total = arcItems.length;
-        const radius = window.innerWidth < 640 ? 640 : 940;
-        const stepDeg = window.innerWidth < 640 ? 19 : 16.5;
+        const radius = window.innerWidth < 640 ? 580 : 880;
+        const stepDeg = window.innerWidth < 640 ? 20 : 17.5;
 
         cardEls.forEach((el, i) => {
           let diff = ((i - currentOffset) % total + total) % total;
@@ -675,11 +698,13 @@
           const rad = (angleDeg * Math.PI) / 180;
           const x = Math.sin(rad) * radius;
           const y = (1 - Math.cos(rad)) * radius;
-          const scale = Math.max(0.86, 1 - Math.abs(diff) * 0.04);
-          const zIndex = Math.round(20 - Math.abs(diff) * 3);
-          const opacity = Math.abs(diff) > 2.85 ? 0 : 1;
+          const z = 75 - Math.abs(diff) * 70;
+          const rotY = -diff * 13;
+          const scale = Math.max(0.84, 1 - Math.abs(diff) * 0.05);
+          const zIndex = Math.round(30 - Math.abs(diff) * 5);
+          const opacity = Math.abs(diff) > 2.45 ? 0 : 1;
 
-          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
           el.style.zIndex = String(zIndex);
           el.style.opacity = String(opacity);
         });

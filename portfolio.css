@@ -1018,11 +1018,13 @@ body[data-page="expertise"] .footer .btn-ghost {
 .arc-stage {
   position: relative;
   width: 100%;
-  height: 490px;
+  height: 500px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: grab;
+  perspective: 1200px;
+  transform-style: preserve-3d;
 }
 
 .arc-stage:active {
@@ -1031,7 +1033,7 @@ body[data-page="expertise"] .footer .btn-ghost {
 
 .arc-card {
   position: absolute;
-  top: 46px;
+  top: 50px;
   width: 248px;
   height: 368px;
   border-radius: 18px;
@@ -1041,20 +1043,53 @@ body[data-page="expertise"] .footer .btn-ghost {
   justify-content: space-between;
   color: #ffffff;
   text-decoration: none;
-  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.16);
+  box-shadow:
+    0 24px 48px rgba(15, 23, 42, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
   transform-origin: center center;
+  transform-style: preserve-3d;
   will-change: transform, opacity;
+  overflow: hidden;
   transition: box-shadow 0.25s ease;
 }
 
-.arc-card:hover {
-  box-shadow: 0 28px 56px rgba(15, 23, 42, 0.24);
+.arc-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.04) 38%,
+    transparent 60%
+  );
+  pointer-events: none;
 }
 
-.arc-card--spacer {
-  background: #e6ecf5;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
-  pointer-events: none;
+.arc-card:hover {
+  box-shadow:
+    0 32px 64px rgba(15, 23, 42, 0.34),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.arc-card-graphic circle {
+  animation: arcDotPulse 3.2s ease-in-out infinite;
+}
+
+.arc-card-graphic circle:nth-child(odd) {
+  animation-delay: -1.6s;
+}
+
+@keyframes arcDotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
 }
 
 .arc-card-head {

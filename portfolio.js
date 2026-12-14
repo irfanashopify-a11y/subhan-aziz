@@ -680,9 +680,9 @@
       });
 
       function renderArc() {
-        // Gentle auto-scroll when user isn't dragging or hovering a card
-        if (!isDragging && !isHovering) {
-          targetOffset += 0.0036;
+        // Continuous gentle auto-scroll (only pauses while actively dragging)
+        if (!isDragging) {
+          targetOffset += 0.0042;
         }
 
         currentOffset += (targetOffset - currentOffset) * 0.08;

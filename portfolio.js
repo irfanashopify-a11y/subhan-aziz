@@ -713,6 +713,231 @@
       }
 
       requestAnimationFrame(renderArc);
+
+      // Interactive WebGL Water Ripple + Glowing Orb + Film Grain BG (Kocoro-style)
+      const arcWaterCanvas = document.getElementById("arc-water-canvas");
+      const arcSection = document.getElementById("arc-showcase");
+      if (arcWaterCanvas && arcSection && typeof window.THREE !== "undefined") {
+        const THREE = window.THREE;
+        let wRenderer;
+        try {
+          wRenderer = new THREE.WebGLRenderer({
+            canvas: arcWaterCanvas,
+            antialias: false,
+            alpha: false,
+            powerPreference: "high-performance"
+          });
+        } catch (e) {
+          wRenderer = null;
+        }
+
+        if (wRenderer) {
+          const simSize = 256;
+          const texType = wRenderer.capabilities.isWebGL2 ? THREE.HalfFloatType : THREE.UnsignedByteType;
+          const rtOpts = {
+            minFilter: THREE.LinearFilter,
+            magFilter: THREE.LinearFilter,
+            format: THREE.RGBAFormat,
+            type: texType,
+            depthBuffer: false,
+            stencilBuffer: false
+          };
+
+          let rtA = new THREE.WebGLRenderTarget(simSize, simSize, rtOpts);
+          let rtB = new THREE.WebGLRenderTarget(simSize, simSize, rtOpts);
+
+          const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+          const quadGeo = new THREE.PlaneGeometry(2, 2);
+
+          const simUniforms = {
+            uPrev: { value: null },
+            uTexel: { value: new THREE.Vector2(1 / simSize, 1 / simSize) },
+            uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+            uPrevMouse: { value: new THREE.Vector2(0.5, 0.5) },
+            uStrength: { value: 0.0 },
+            uAspect: { value: 1.0 }
+          };
+
+          const simMat = new THREE.ShaderMaterial({
+            uniforms: simUniforms,
+            vertexShader: `
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                gl_Position = vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uPrev;
+              uniform vec2 uTexel;
+              uniform vec2 uMouse;
+              uniform vec2 uPrevMouse;
+              uniform float uStrength;
+              uniform float uAspect;
+              varying vec2 vUv;
+
+              void main() {
+                vec4 state = texture2D(uPrev, vUv);
+                float h = state.r;
+                float prevH = state.g;
+
+                float left = texture2D(uPrev, vUv - vec2(uTexel.x, 0.0)).r;
+                float right = texture2D(uPrev, vUv + vec2(uTexel.x, 0.0)).r;
+                float up = texture2D(uPrev, vUv + vec2(0.0, uTexel.y)).r;
+                float down = texture2D(uPrev, vUv - vec2(0.0, uTexel.y)).r;
+
+                float nextH = ((left + right + up + down) * 0.5 - prevH) * 0.984;
+
+                if (uStrength > 0.001) {
+                  vec2 p = vUv;
+                  vec2 m = uMouse;
+                  p.x *= uAspect;
+                  m.x *= uAspect;
+                  float d = length(p - m);
+                  float drop = exp(-d * d * 420.0) * uStrength;
+                  nextH += drop;
+                }
+
+                nextH = clamp(nextH, -1.5, 1.5);
+                gl_FragColor = vec4(nextH, h, 0.0, 1.0);
+              }
+            `
+          });
+
+          const dispUniforms = {
+            uHeightMap: { value: null },
+            uTexel: { value: new THREE.Vector2(1 / simSize, 1 / simSize) },
+            uAspect: { value: 1.0 },
+            uTime: { value: 0.0 }
+          };
+
+          const dispMat = new THREE.ShaderMaterial({
+            uniforms: dispUniforms,
+            vertexShader: `
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                gl_Position = vec4(position, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uHeightMap;
+              uniform vec2 uTexel;
+              uniform float uAspect;
+              uniform float uTime;
+              varying vec2 vUv;
+
+              float rand(vec2 co) {
+                return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+              }
+
+              void main() {
+                float hL = texture2D(uHeightMap, vUv - vec2(uTexel.x, 0.0)).r;
+                float hR = texture2D(uHeightMap, vUv + vec2(uTexel.x, 0.0)).r;
+                float hD = texture2D(uHeightMap, vUv - vec2(0.0, uTexel.y)).r;
+                float hU = texture2D(uHeightMap, vUv + vec2(0.0, uTexel.y)).r;
+
+                vec2 normal = vec2(hL - hR, hD - hU) * 0.42;
+                vec2 uv = vUv + normal;
+
+                // Cool slate-blue atmospheric gradient
+                vec3 bgTop = vec3(0.41, 0.51, 0.61);
+                vec3 bgBot = vec3(0.56, 0.66, 0.75);
+                vec3 col = mix(bgBot, bgTop, smoothstep(0.0, 1.0, uv.y));
+
+                // Centered glowing white orb distorted by water refraction
+                vec2 center = vec2(0.5 * uAspect, 0.52);
+                vec2 pos = vec2(uv.x * uAspect, uv.y);
+                float dist = length(pos - center);
+
+                float outerBloom = exp(-dist * dist * 5.2) * 0.48;
+                float midGlow = smoothstep(0.36, 0.08, dist) * 0.68;
+                float coreOrb = smoothstep(0.21, 0.14, dist) * 0.92;
+
+                col += vec3(0.85, 0.92, 1.0) * outerBloom;
+                col = mix(col, vec3(0.95, 0.97, 1.0), clamp(midGlow, 0.0, 1.0));
+                col = mix(col, vec3(1.0, 1.0, 1.0), clamp(coreOrb, 0.0, 1.0));
+
+                // Specular ripple highlights
+                float spec = clamp(dot(normalize(vec3(normal * 6.0, 1.0)), normalize(vec3(0.2, 0.4, 1.0))) - 0.92, 0.0, 1.0);
+                col += vec3(0.85, 0.93, 1.0) * spec * 2.2;
+
+                // Subtle editorial film grain
+                float grain = (rand(vUv * 420.0 + fract(uTime * 0.7)) - 0.5) * 0.045;
+                col += grain;
+
+                gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+              }
+            `
+          });
+
+          const simScene = new THREE.Scene();
+          simScene.add(new THREE.Mesh(quadGeo, simMat));
+
+          const dispScene = new THREE.Scene();
+          dispScene.add(new THREE.Mesh(quadGeo, dispMat));
+
+          function resizeWater() {
+            const w = arcSection.clientWidth || window.innerWidth;
+            const h = arcSection.clientHeight || 600;
+            wRenderer.setSize(w, h, false);
+            wRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            const aspect = w / Math.max(h, 1);
+            simUniforms.uAspect.value = aspect;
+            dispUniforms.uAspect.value = aspect;
+          }
+
+          resizeWater();
+          window.addEventListener("resize", resizeWater);
+
+          let pendingStrength = 0;
+          let lastAmbientTime = 0;
+
+          arcSection.addEventListener(
+            "mousemove",
+            (e) => {
+              const rect = arcSection.getBoundingClientRect();
+              const nx = (e.clientX - rect.left) / Math.max(rect.width, 1);
+              const ny = 1.0 - (e.clientY - rect.top) / Math.max(rect.height, 1);
+              simUniforms.uPrevMouse.value.copy(simUniforms.uMouse.value);
+              simUniforms.uMouse.value.set(nx, ny);
+              pendingStrength = 0.22;
+            },
+            { passive: true }
+          );
+
+          function animateWater(now) {
+            const t = now * 0.001;
+            dispUniforms.uTime.value = t;
+
+            // Gentle ambient droplet ripple every ~2.4s when idle
+            if (pendingStrength <= 0.001 && t - lastAmbientTime > 2.4) {
+              lastAmbientTime = t;
+              simUniforms.uMouse.value.set(0.38 + Math.random() * 0.24, 0.38 + Math.random() * 0.24);
+              pendingStrength = 0.14;
+            }
+
+            simUniforms.uPrev.value = rtA.texture;
+            simUniforms.uStrength.value = pendingStrength;
+            pendingStrength *= 0.45;
+
+            wRenderer.setRenderTarget(rtB);
+            wRenderer.render(simScene, orthoCam);
+
+            dispUniforms.uHeightMap.value = rtB.texture;
+            wRenderer.setRenderTarget(null);
+            wRenderer.render(dispScene, orthoCam);
+
+            const tmpRt = rtA;
+            rtA = rtB;
+            rtB = tmpRt;
+
+            requestAnimationFrame(animateWater);
+          }
+
+          requestAnimationFrame(animateWater);
+        }
+      }
     }
 
     // ==================== 6. SCROLLING 3D PILLS SECTION ====================

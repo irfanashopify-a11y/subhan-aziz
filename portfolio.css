@@ -486,7 +486,7 @@ body {
 }
 
 /* ==================== FULL-BLEED BLACK BG + STAR PARTICLES + WHITE TEXT ==================== */
-.about-stage-section {
+#about-subhan.about-stage-section {
   position: relative;
   overflow: hidden;
   width: 100%;

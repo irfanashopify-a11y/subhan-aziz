@@ -1006,5 +1006,33 @@
         { passive: true }
       );
     }
+
+    // ==================== 7. 4-GRID STAGGERED SCROLL WIPE-SLIDE ====================
+    const k4Grid = document.getElementById("kocoro-4grid");
+    if (k4Grid && typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
+      const k4Panels = k4Grid.querySelectorAll(".k4-panel");
+      window.gsap.fromTo(
+        k4Panels,
+        {
+          clipPath: "inset(0% 0% 100% 0%)",
+          y: 28,
+          opacity: 0.25
+        },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          y: 0,
+          opacity: 1,
+          stagger: 0.14,
+          duration: 0.7,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: "#kocoro-4grid-section",
+            start: "top 86%",
+            end: "center 48%",
+            scrub: 0.65
+          }
+        }
+      );
+    }
   }
 })();

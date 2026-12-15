@@ -1343,3 +1343,125 @@ body[data-page="expertise"] .footer .btn-ghost {
     0 24px 44px rgba(37, 99, 235, 0.35),
     inset 0 1px 2px rgba(255, 255, 255, 0.45);
 }
+
+/* ==================== 4-GRID STAGGERED SCROLL WIPE SECTION ==================== */
+.kocoro-4grid-section {
+  width: 100%;
+  background: #000000;
+  padding: 36px 24px 64px;
+  overflow: hidden;
+}
+
+.kocoro-4grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.k4-panel {
+  position: relative;
+  height: min(80vh, 690px);
+  min-height: 460px;
+  padding: 34px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-decoration: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.55), transparent 55%),
+    radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.22), transparent 60%),
+    linear-gradient(155deg, #cbd5e1 0%, #94a3b8 45%, #b6c4d4 75%, #64748b 100%);
+  will-change: clip-path, transform, opacity;
+}
+
+.k4-panel--2 {
+  background:
+    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.5), transparent 58%),
+    radial-gradient(circle at 30% 70%, rgba(71, 85, 105, 0.35), transparent 60%),
+    linear-gradient(160deg, #94a3b8 0%, #cbd5e1 52%, #64748b 100%);
+}
+
+.k4-panel--4 {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.38), transparent 60%),
+    linear-gradient(165deg, #9aa8b8 0%, #64748b 65%, #475569 100%);
+}
+
+.k4-panel--bottom {
+  justify-content: flex-end;
+}
+
+.k4-panel--photo {
+  background: #0f172a;
+}
+
+.k4-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) brightness(0.8);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.k4-panel--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0.45) 100%);
+  z-index: 1;
+}
+
+.k4-panel--photo:hover .k4-bg-img {
+  transform: scale(1.05);
+}
+
+.k4-title {
+  position: relative;
+  z-index: 2;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(34px, 4.2vw, 66px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #090d16;
+}
+
+.k4-title--light {
+  color: #ffffff;
+}
+
+.k4-quote {
+  position: relative;
+  z-index: 2;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: #0f172a;
+  max-width: 245px;
+}
+
+@media (max-width: 960px) {
+  .kocoro-4grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .k4-panel {
+    height: 400px;
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 560px) {
+  .kocoro-4grid {
+    grid-template-columns: 1fr;
+  }
+  .k4-panel {
+    height: 340px;
+    min-height: 300px;
+  }
+}

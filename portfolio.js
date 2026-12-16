@@ -938,6 +938,34 @@
           requestAnimationFrame(animateWater);
         }
       }
+
+      // Flowing Ocean Wave Boundary Animation on #arc-ocean-wave-path
+      const wavePath = document.getElementById("arc-ocean-wave-path");
+      if (wavePath) {
+        function animateWaveEdge(now) {
+          const t = now * 0.0014;
+          const tL = 0.065 + 0.032 * Math.sin(t);
+          const tC1 = 0.015 + 0.045 * Math.sin(t + 1.1);
+          const tC2 = 0.115 + 0.042 * Math.cos(t + 0.6);
+          const tMid = 0.065 + 0.035 * Math.sin(t + 2.2);
+          const tC3 = 0.015 + 0.045 * Math.cos(t + 1.8);
+          const tC4 = 0.115 + 0.038 * Math.sin(t + 2.9);
+          const tR = 0.055 + 0.032 * Math.cos(t + 0.4);
+
+          const bR = 0.935 + 0.032 * Math.sin(t + 0.7);
+          const bC1 = 0.985 + 0.035 * Math.cos(t + 1.5);
+          const bC2 = 0.875 + 0.042 * Math.sin(t + 2.3);
+          const bMid = 0.935 + 0.035 * Math.cos(t + 3.0);
+          const bC3 = 0.985 + 0.035 * Math.sin(t + 0.9);
+          const bC4 = 0.885 + 0.042 * Math.cos(t + 2.0);
+          const bL = 0.94 + 0.032 * Math.sin(t + 1.9);
+
+          const d = `M 0,${tL.toFixed(4)} C 0.2,${tC1.toFixed(4)} 0.35,${tC2.toFixed(4)} 0.55,${tMid.toFixed(4)} C 0.75,${tC3.toFixed(4)} 0.88,${tC4.toFixed(4)} 1,${tR.toFixed(4)} L 1,${bR.toFixed(4)} C 0.82,${bC1.toFixed(4)} 0.65,${bC2.toFixed(4)} 0.45,${bMid.toFixed(4)} C 0.25,${bC3.toFixed(4)} 0.12,${bC4.toFixed(4)} 0,${bL.toFixed(4)} Z`;
+          wavePath.setAttribute("d", d);
+          requestAnimationFrame(animateWaveEdge);
+        }
+        requestAnimationFrame(animateWaveEdge);
+      }
     }
 
     // ==================== 6. SCROLLING 3D PILLS SECTION ====================

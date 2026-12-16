@@ -12,7 +12,7 @@ html,
 body {
   width: 100%;
   min-height: 200vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #000000;
   color: #f8fafc;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1351,24 +1351,35 @@ body {
 
 /* ==================== 4-GRID STAGGERED SCROLL WIPE SECTION ==================== */
 .kocoro-4grid-section {
+  position: relative;
   width: 100%;
+  height: 240vh;
   background: transparent;
-  padding: 36px 24px 64px;
-  overflow: hidden;
+  padding: 0 24px;
+  overflow: clip;
+}
+
+.kocoro-4grid-sticky {
+  position: sticky;
+  top: 84px;
+  height: calc(100vh - 104px);
+  display: flex;
+  align-items: center;
 }
 
 .kocoro-4grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+  width: 100%;
   max-width: 1440px;
   margin: 0 auto;
 }
 
 .k4-panel {
   position: relative;
-  height: min(80vh, 690px);
-  min-height: 460px;
+  height: min(76vh, 660px);
+  min-height: 440px;
   padding: 34px 28px;
   display: flex;
   flex-direction: column;

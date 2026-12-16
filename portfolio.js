@@ -1035,7 +1035,7 @@
       );
     }
 
-    // ==================== 7. 4-GRID STAGGERED SCROLL WIPE-SLIDE ====================
+    // ==================== 7. 4-GRID SEQUENTIAL 1-BY-1 SMOOTH SCROLL WIPE ====================
     const k4Grid = document.getElementById("kocoro-4grid");
     if (k4Grid && typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
       const k4Panels = k4Grid.querySelectorAll(".k4-panel");
@@ -1043,21 +1043,21 @@
         k4Panels,
         {
           clipPath: "inset(0% 0% 100% 0%)",
-          y: 28,
-          opacity: 0.25
+          y: -18,
+          opacity: 0.15
         },
         {
           clipPath: "inset(0% 0% 0% 0%)",
           y: 0,
           opacity: 1,
-          stagger: 0.14,
-          duration: 0.7,
+          stagger: 0.75,
+          duration: 0.9,
           ease: "power2.out",
           scrollTrigger: {
             trigger: "#kocoro-4grid-section",
-            start: "top 86%",
-            end: "center 48%",
-            scrub: 0.65
+            start: "top 72%",
+            end: "bottom 92%",
+            scrub: 1.05
           }
         }
       );

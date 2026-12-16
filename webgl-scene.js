@@ -89,10 +89,10 @@
         float wave = (w1 + w2 + w3) * 0.33 + mouseWave;
         float caustic = smoothstep(0.15, 0.95, wave * 0.5 + 0.5);
 
-        // Soft Baby Blue / Light Blue water palette
-        vec3 deepWater = vec3(0.81, 0.90, 0.99);
-        vec3 midWater  = vec3(0.88, 0.94, 1.00);
-        vec3 crest     = vec3(0.97, 0.99, 1.00);
+        // Pure black water surface with subtle white wave crest glow
+        vec3 deepWater = vec3(0.00, 0.00, 0.00);
+        vec3 midWater  = vec3(0.025, 0.028, 0.035);
+        vec3 crest     = vec3(0.16, 0.17, 0.20);
 
         vec3 col = mix(deepWater, midWater, caustic);
         col = mix(col, crest, pow(caustic, 3.0) * 0.75);

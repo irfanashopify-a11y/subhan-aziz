@@ -505,51 +505,83 @@
       }
     }
 
-    // ==================== 5. CURVED 3D ARC 5-CARD CAROUSEL (AUTO + MANUAL) ====================
+    // ==================== 5. CURVED 3D ARC BLACK CARDS + VIDEO POPUP ====================
     const arcStage = document.getElementById("arc-stage");
-    if (arcStage) {
-      const arcItems = [
-        {
-          title: "Shopify 2.0",
-          num: "01",
-          tag: "subhanshopify-01",
-          bg: "linear-gradient(155deg, #22c55e, #15803d)",
-          href: "shopify.html",
-          pattern: "grid-block"
-        },
-        {
-          title: "CRO & Funnels",
-          num: "02",
-          tag: "subhanshopify-02",
-          bg: "linear-gradient(155deg, #a855f7, #7e22ce)",
-          href: "shopify.html?filter=CRO",
-          pattern: "diamond-x"
-        },
-        {
-          title: "Technical SEO",
-          num: "03",
-          tag: "subhanshopify-03",
-          bg: "linear-gradient(155deg, #3b82f6, #1d4ed8)",
-          href: "#about-subhan",
-          pattern: "bars"
-        },
-        {
-          title: "TikTok Shop",
-          num: "04",
-          tag: "subhanshopify-04",
-          bg: "linear-gradient(155deg, #18181b, #050507)",
-          href: "#about-subhan",
-          pattern: "quad-arrows"
-        },
-        {
-          title: "eBay Scaling",
-          num: "05",
-          tag: "subhanshopify-05",
-          bg: "linear-gradient(155deg, #ef4444, #b91c1c)",
-          href: "#about-subhan",
-          pattern: "halo"
+    const vidModal = document.getElementById("skill-video-modal");
+    const vidPlayer = document.getElementById("skill-video-player");
+    const vidTitle = document.getElementById("vid-modal-title");
+    const vidCloseBtn = document.getElementById("vid-close-btn");
+    const vidBackdrop = document.getElementById("vid-backdrop");
+    const vidPlayBtn = document.getElementById("vid-play-btn");
+    const vidMuteBtn = document.getElementById("vid-mute-btn");
+    const vidVolSlider = document.getElementById("vid-volume-slider");
+
+    function openSkillVideo(title) {
+      if (!vidModal || !vidPlayer) return;
+      if (vidTitle) vidTitle.textContent = `${title} — Shopify Case Study`;
+      vidModal.classList.add("open");
+      vidModal.setAttribute("aria-hidden", "false");
+      vidPlayer.currentTime = 0;
+      vidPlayer.volume = vidVolSlider ? Number(vidVolSlider.value) : 0.85;
+      vidPlayer.muted = false;
+      vidPlayer.play().catch(() => {});
+      if (vidPlayBtn) vidPlayBtn.textContent = "⏸";
+      if (vidMuteBtn) vidMuteBtn.textContent = vidPlayer.volume === 0 ? "🔇" : "🔊";
+    }
+
+    function closeSkillVideo() {
+      if (!vidModal || !vidPlayer) return;
+      vidPlayer.pause();
+      vidModal.classList.remove("open");
+      vidModal.setAttribute("aria-hidden", "true");
+    }
+
+    if (vidCloseBtn) vidCloseBtn.addEventListener("click", closeSkillVideo);
+    if (vidBackdrop) vidBackdrop.addEventListener("click", closeSkillVideo);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && vidModal && vidModal.classList.contains("open")) {
+        closeSkillVideo();
+      }
+    });
+
+    if (vidPlayBtn && vidPlayer) {
+      vidPlayBtn.addEventListener("click", () => {
+        if (vidPlayer.paused) {
+          vidPlayer.play().catch(() => {});
+          vidPlayBtn.textContent = "⏸";
+        } else {
+          vidPlayer.pause();
+          vidPlayBtn.textContent = "▶";
         }
+      });
+    }
+
+    if (vidMuteBtn && vidPlayer) {
+      vidMuteBtn.addEventListener("click", () => {
+        vidPlayer.muted = !vidPlayer.muted;
+        vidMuteBtn.textContent = vidPlayer.muted || vidPlayer.volume === 0 ? "🔇" : "🔊";
+      });
+    }
+
+    if (vidVolSlider && vidPlayer) {
+      vidVolSlider.addEventListener("input", () => {
+        const val = Number(vidVolSlider.value);
+        vidPlayer.volume = val;
+        vidPlayer.muted = val === 0;
+        if (vidMuteBtn) vidMuteBtn.textContent = val === 0 ? "🔇" : "🔊";
+      });
+    }
+
+    if (arcStage) {
+      const baseItems = [
+        { title: "Shopify 2.0", num: "01", pattern: "grid-block" },
+        { title: "CRO & Funnels", num: "02", pattern: "diamond-x" },
+        { title: "Technical SEO", num: "03", pattern: "bars" },
+        { title: "TikTok Shop", num: "04", pattern: "quad-arrows" },
+        { title: "eBay Scaling", num: "05", pattern: "halo" }
       ];
+      // Duplicate 2x (10 cards) so continuous scroll wraps far off-screen with zero popping
+      const arcItems = [...baseItems, ...baseItems];
 
       function buildPatternSvg(pattern) {
         const dots = [];
@@ -561,7 +593,7 @@
           for (let c = 0; c < cols; c++) {
             const x = off + c * gap;
             const y = off + r * gap;
-            let op = 0.28;
+            let op = 0.22;
             if (pattern === "grid-block") {
               if (r >= 4 && c <= 2) op = 0.95;
               else if (r <= 2 && c >= 4) op = 0.72;
@@ -585,46 +617,28 @@
       let targetOffset = 2;
       let currentOffset = 2;
       let isDragging = false;
-      let isHovering = false;
       let dragMoved = false;
       let dragStartX = 0;
       let dragStartOffset = 0;
 
-      const cardEls = arcItems.map((item, idx) => {
-        const a = document.createElement("a");
-        a.className = "arc-card";
-        a.href = item.href;
-        a.style.background = item.bg;
-        a.innerHTML = `
+      const cardEls = arcItems.map((item) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "arc-card";
+        card.innerHTML = `
           <div class="arc-card-head">
             <span>${escapeHtml(item.title)}</span>
             <span class="arc-card-num">${escapeHtml(item.num)}</span>
           </div>
           <div class="arc-card-graphic">${buildPatternSvg(item.pattern)}</div>
-          <div class="arc-card-foot">${escapeHtml(item.tag)}</div>
+          <div class="arc-play-btn"><span class="play-tri">▶</span> Play Video · Click to Watch</div>
         `;
-        a.addEventListener("click", (e) => {
-          if (dragMoved) {
-            e.preventDefault();
-            return;
-          }
-          const total = arcItems.length;
-          let diff = ((idx - currentOffset) % total + total) % total;
-          if (diff > total / 2) diff -= total;
-          if (Math.abs(diff) > 0.35) {
-            e.preventDefault();
-            targetOffset += diff;
-          }
+        card.addEventListener("click", () => {
+          if (dragMoved) return;
+          openSkillVideo(item.title);
         });
-        arcStage.appendChild(a);
-        return a;
-      });
-
-      arcStage.addEventListener("mouseenter", () => {
-        isHovering = true;
-      });
-      arcStage.addEventListener("mouseleave", () => {
-        isHovering = false;
+        arcStage.appendChild(card);
+        return card;
       });
 
       arcStage.addEventListener("mousedown", (e) => {
@@ -643,7 +657,6 @@
         isDragging = false;
       });
 
-      // Horizontal trackpad / Shift+wheel manual scroll
       arcStage.addEventListener(
         "wheel",
         (e) => {
@@ -680,15 +693,14 @@
       });
 
       function renderArc() {
-        // Continuous gentle auto-scroll (only pauses while actively dragging)
         if (!isDragging) {
-          targetOffset += 0.0042;
+          targetOffset += 0.0038;
         }
 
         currentOffset += (targetOffset - currentOffset) * 0.08;
         const total = arcItems.length;
-        const radius = window.innerWidth < 640 ? 580 : 880;
-        const stepDeg = window.innerWidth < 640 ? 20 : 17.5;
+        const radius = window.innerWidth < 640 ? 640 : 960;
+        const stepDeg = window.innerWidth < 640 ? 19 : 16.5;
 
         cardEls.forEach((el, i) => {
           let diff = ((i - currentOffset) % total + total) % total;
@@ -698,15 +710,18 @@
           const rad = (angleDeg * Math.PI) / 180;
           const x = Math.sin(rad) * radius;
           const y = (1 - Math.cos(rad)) * radius;
-          const z = 75 - Math.abs(diff) * 70;
-          const rotY = -diff * 13;
-          const scale = Math.max(0.84, 1 - Math.abs(diff) * 0.05);
-          const zIndex = Math.round(30 - Math.abs(diff) * 5);
-          const opacity = Math.abs(diff) > 2.45 ? 0 : 1;
+          const z = 75 - Math.abs(diff) * 55;
+          const rotY = -diff * 11;
+          const scale = Math.max(0.84, 1 - Math.abs(diff) * 0.045);
+          const zIndex = Math.round(30 - Math.abs(diff) * 4);
+          // Smooth fade only far off-screen so cards never pop/disappear inside view
+          const absD = Math.abs(diff);
+          const opacity = absD > 4.2 ? 0 : absD > 3.4 ? 1 - (absD - 3.4) / 0.8 : 1;
 
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
           el.style.zIndex = String(zIndex);
-          el.style.opacity = String(opacity);
+          el.style.opacity = opacity.toFixed(3);
+          el.style.pointerEvents = opacity > 0.1 ? "auto" : "none";
         });
 
         requestAnimationFrame(renderArc);

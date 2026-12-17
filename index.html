@@ -69,6 +69,18 @@
 
       <section class="arc-showcase-section" id="arc-showcase">
         <canvas id="arc-water-canvas" aria-hidden="true"></canvas>
+        <div class="arc-section-header">
+          <div class="arc-particles-badge">
+            <span class="arc-badge-dot"></span>
+            CASE STUDIES &amp; SKILL REELS
+          </div>
+          <h2 class="arc-particles-title">
+            <span class="spark-wrap">
+              Interactive Skill Showcase
+              <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>
+            </span>
+          </h2>
+        </div>
         <div class="arc-stage" id="arc-stage"></div>
       </section>
 
@@ -129,6 +141,39 @@
   </div>
 
   <div id="toast" class="toast"></div>
+
+  <div class="video-modal" id="skill-video-modal" aria-hidden="true">
+    <div class="video-modal-backdrop" id="vid-backdrop"></div>
+    <div class="video-modal-dialog" role="dialog" aria-modal="true" aria-label="Skill Showcase Video">
+      <div class="video-modal-player-wrap">
+        <div class="video-modal-label" id="vid-modal-title">Shopify 2.0 — Case Study</div>
+        <video id="skill-video-player" src="assets/Shopify-Skill.mp4" playsinline preload="metadata"></video>
+      </div>
+      <div class="video-side-controls" aria-label="Video controls">
+        <button type="button" class="vid-ctrl-btn vid-ctrl-close" id="vid-close-btn" title="Close Video" aria-label="Close Video">
+          ✕
+        </button>
+        <button type="button" class="vid-ctrl-btn" id="vid-play-btn" title="Pause / Play" aria-label="Pause or Play">
+          ⏸
+        </button>
+        <div class="vid-vol-group">
+          <button type="button" class="vid-ctrl-btn" id="vid-mute-btn" title="Mute / Unmute" aria-label="Mute or Unmute">
+            🔊
+          </button>
+          <input
+            type="range"
+            id="vid-volume-slider"
+            class="vid-volume-slider"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.85"
+            aria-label="Music Volume"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.0.42/dist/lenis.min.js"></script>

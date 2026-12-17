@@ -516,9 +516,14 @@
     const vidMuteBtn = document.getElementById("vid-mute-btn");
     const vidVolSlider = document.getElementById("vid-volume-slider");
 
-    function openSkillVideo(title) {
+    function openSkillVideo(title, videoSrc) {
       if (!vidModal || !vidPlayer) return;
-      if (vidTitle) vidTitle.textContent = `${title} — Shopify Case Study`;
+      if (vidTitle) vidTitle.textContent = `${title} — Case Study`;
+      const targetSrc = videoSrc || "assets/Shopify-Skill.mp4";
+      if (vidPlayer.getAttribute("src") !== targetSrc) {
+        vidPlayer.setAttribute("src", targetSrc);
+        vidPlayer.load();
+      }
       vidModal.classList.add("open");
       vidModal.setAttribute("aria-hidden", "false");
       vidPlayer.currentTime = 0;
@@ -574,11 +579,11 @@
 
     if (arcStage) {
       const baseItems = [
-        { title: "Shopify 2.0", num: "01", pattern: "grid-block" },
-        { title: "CRO & Funnels", num: "02", pattern: "diamond-x" },
-        { title: "Technical SEO", num: "03", pattern: "bars" },
-        { title: "TikTok Shop", num: "04", pattern: "quad-arrows" },
-        { title: "eBay Scaling", num: "05", pattern: "halo" }
+        { title: "Shopify 2.0", num: "01", pattern: "grid-block", video: "assets/Shopify-Skill.mp4" },
+        { title: "CRO & Funnels", num: "02", pattern: "diamond-x", video: "assets/Shopify-Skill.mp4" },
+        { title: "Technical SEO", num: "03", pattern: "bars", video: "assets/Shopify-Skill.mp4" },
+        { title: "TikTok Shop", num: "04", pattern: "quad-arrows", video: "assets/TikTok-Shop-Skill.mp4" },
+        { title: "eBay Scaling", num: "05", pattern: "halo", video: "assets/Shopify-Skill.mp4" }
       ];
       // Duplicate 2x (10 cards) so continuous scroll wraps far off-screen with zero popping
       const arcItems = [...baseItems, ...baseItems];
@@ -635,7 +640,7 @@
         `;
         card.addEventListener("click", () => {
           if (dragMoved) return;
-          openSkillVideo(item.title);
+          openSkillVideo(item.title, item.video);
         });
         arcStage.appendChild(card);
         return card;

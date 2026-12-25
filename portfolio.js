@@ -1060,10 +1060,27 @@
     if (k4Grid) {
       const topStores = (data && Array.isArray(data.brands) ? data.brands : []).slice(0, 6);
       k4Grid.innerHTML = topStores
-        .map(
-          (b, idx) => `
+        .map((b, idx) => {
+          const bannerSrc = b.image
+            ? escapeHtml(b.image)
+            : `https://s0.wp.com/mshots/v1/${encodeURIComponent(b.url)}?w=900&h=540`;
+          const domain = b.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+          return `
           <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="k4-panel">
             <div>
+              <div class="k4-banner-wrap">
+                <div class="k4-banner-fallback">
+                  <span>LIVE SHOPIFY STORE</span>
+                  <strong>${escapeHtml(domain)}</strong>
+                </div>
+                <img
+                  src="${bannerSrc}"
+                  alt="${escapeHtml(b.name)} storefront top banner"
+                  class="k4-banner-img"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                />
+              </div>
               <div class="k4-panel-top">
                 <span class="k4-panel-num">${String(idx + 1).padStart(2, "0")}</span>
                 <span class="k4-panel-tag">${escapeHtml(b.tag || b.discipline)}</span>
@@ -1073,11 +1090,11 @@
               <p class="k4-panel-desc">${escapeHtml(b.summary)}</p>
             </div>
             <div class="k4-panel-foot">
-              <span>${escapeHtml(b.url.replace(/^https?:\/\//, ""))}</span>
+              <span>${escapeHtml(domain)}</span>
               <span>Visit Store ↗</span>
             </div>
-          </a>`
-        )
+          </a>`;
+        })
         .join("");
 
       if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {

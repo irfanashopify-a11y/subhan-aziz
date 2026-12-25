@@ -1055,32 +1055,56 @@
       );
     }
 
-    // ==================== 7. 4-GRID SEQUENTIAL 1-BY-1 SMOOTH SCROLL WIPE ====================
+    // ==================== 7. SHOPIFY PORTFOLIO 3x2 (6 CARDS) SMOOTH SLOW WIPE ====================
     const k4Grid = document.getElementById("kocoro-4grid");
-    if (k4Grid && typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
-      const k4Panels = k4Grid.querySelectorAll(".k4-panel");
-      window.gsap.fromTo(
-        k4Panels,
-        {
-          clipPath: "inset(0% 0% 100% 0%)",
-          y: -18,
-          opacity: 0.15
-        },
-        {
-          clipPath: "inset(0% 0% 0% 0%)",
-          y: 0,
-          opacity: 1,
-          stagger: 0.75,
-          duration: 0.9,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: "#kocoro-4grid-section",
-            start: "top 72%",
-            end: "bottom 92%",
-            scrub: 1.05
+    if (k4Grid) {
+      const topStores = (data && Array.isArray(data.brands) ? data.brands : []).slice(0, 6);
+      k4Grid.innerHTML = topStores
+        .map(
+          (b, idx) => `
+          <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="k4-panel">
+            <div>
+              <div class="k4-panel-top">
+                <span class="k4-panel-num">${String(idx + 1).padStart(2, "0")}</span>
+                <span class="k4-panel-tag">${escapeHtml(b.tag || b.discipline)}</span>
+              </div>
+              <h3 class="k4-panel-title">${escapeHtml(b.name)}</h3>
+              <div class="k4-panel-role">${escapeHtml(b.role)} · ${escapeHtml(b.category)}</div>
+              <p class="k4-panel-desc">${escapeHtml(b.summary)}</p>
+            </div>
+            <div class="k4-panel-foot">
+              <span>${escapeHtml(b.url.replace(/^https?:\/\//, ""))}</span>
+              <span>Visit Store ↗</span>
+            </div>
+          </a>`
+        )
+        .join("");
+
+      if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
+        const k4Panels = k4Grid.querySelectorAll(".k4-panel");
+        window.gsap.fromTo(
+          k4Panels,
+          {
+            clipPath: "inset(0% 0% 100% 0%)",
+            y: 30,
+            opacity: 0
+          },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            y: 0,
+            opacity: 1,
+            stagger: 0.32,
+            duration: 1.35,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: "#kocoro-4grid-section",
+              start: "top 86%",
+              end: "bottom 78%",
+              scrub: 1.85
+            }
           }
-        }
-      );
+        );
+      }
     }
   }
 })();

@@ -1055,15 +1055,13 @@
       );
     }
 
-    // ==================== 7. SHOPIFY PORTFOLIO 3x2 (6 CARDS) SMOOTH SLOW WIPE ====================
+    // ==================== 7. SHOPIFY PORTFOLIO 3x2 (6 CARDS) SEQUENTIAL 1-BY-1 WIPE ====================
     const k4Grid = document.getElementById("kocoro-4grid");
     if (k4Grid) {
       const topStores = (data && Array.isArray(data.brands) ? data.brands : []).slice(0, 6);
       k4Grid.innerHTML = topStores
         .map((b, idx) => {
-          const bannerSrc = b.image
-            ? escapeHtml(b.image)
-            : `https://s0.wp.com/mshots/v1/${encodeURIComponent(b.url)}?w=900&h=540`;
+          const bannerSrc = `assets/stores/store-${idx + 1}.jpg`;
           const domain = b.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
           return `
           <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="k4-panel">
@@ -1075,7 +1073,7 @@
                 </div>
                 <img
                   src="${bannerSrc}"
-                  alt="${escapeHtml(b.name)} storefront top banner"
+                  alt="${escapeHtml(b.name)} full homepage layout"
                   class="k4-banner-img"
                   loading="lazy"
                   onerror="this.style.display='none'"
@@ -1099,28 +1097,33 @@
 
       if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
         const k4Panels = k4Grid.querySelectorAll(".k4-panel");
-        window.gsap.fromTo(
-          k4Panels,
-          {
-            clipPath: "inset(0% 0% 100% 0%)",
-            y: 30,
-            opacity: 0
-          },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            y: 0,
-            opacity: 1,
-            stagger: 0.32,
-            duration: 1.35,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: "#kocoro-4grid-section",
-              start: "top 86%",
-              end: "bottom 78%",
-              scrub: 1.85
-            }
+        const tl = window.gsap.timeline({
+          scrollTrigger: {
+            trigger: "#kocoro-4grid-section",
+            start: "top 82%",
+            end: "bottom 82%",
+            scrub: 1.5
           }
-        );
+        });
+
+        k4Panels.forEach((panel, idx) => {
+          tl.fromTo(
+            panel,
+            {
+              clipPath: "inset(0% 0% 100% 0%)",
+              y: -18,
+              opacity: 0
+            },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              y: 0,
+              opacity: 1,
+              duration: 1,
+              ease: "power2.inOut"
+            },
+            idx === 0 ? 0 : ">-0.18"
+          );
+        });
       }
     }
   }

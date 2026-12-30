@@ -330,17 +330,13 @@
         if (started) return;
         started = true;
         let idx = 0;
-        let lastTime = 0;
-        const msPerChar = 18;
+        const charsPerFrame = 12;
 
-        function step(now) {
-          if (!lastTime) lastTime = now;
-          if (now - lastTime >= msPerChar) {
-            lastTime = now;
-            if (idx < charSpans.length) {
-              charSpans[idx].style.display = "inline";
-              idx++;
-            }
+        function step() {
+          const end = Math.min(idx + charsPerFrame, charSpans.length);
+          while (idx < end) {
+            charSpans[idx].style.display = "inline";
+            idx++;
           }
           if (idx < charSpans.length) {
             requestAnimationFrame(step);

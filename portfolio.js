@@ -1058,7 +1058,8 @@
     // ==================== 7. SHOPIFY PORTFOLIO 3x2 (6 CARDS) SEQUENTIAL 1-BY-1 WIPE ====================
     const k4Grid = document.getElementById("kocoro-4grid");
     if (k4Grid) {
-      const topStores = (data && Array.isArray(data.brands) ? data.brands : []).slice(0, 6);
+      const allBrands = data && Array.isArray(data.brands) ? data.brands : [];
+      const topStores = [...allBrands.slice(0, 5), allBrands[6] || allBrands[5]].filter(Boolean);
       k4Grid.innerHTML = topStores
         .map((b, idx) => {
           const bannerSrc = `assets/stores/store-${idx + 1}.jpg`;
@@ -1096,32 +1097,32 @@
         .join("");
 
       if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
-        const k4Panels = k4Grid.querySelectorAll(".k4-panel");
-        const tl = window.gsap.timeline({
-          scrollTrigger: {
-            trigger: "#kocoro-4grid-section",
-            start: "top 82%",
-            end: "bottom 82%",
-            scrub: 1.5
-          }
-        });
+        const k4Panels = Array.from(k4Grid.querySelectorAll(".k4-panel"));
+        const rows = [k4Panels.slice(0, 3), k4Panels.slice(3, 6)];
 
-        k4Panels.forEach((panel, idx) => {
-          tl.fromTo(
-            panel,
+        rows.forEach((rowPanels) => {
+          if (!rowPanels.length) return;
+          window.gsap.fromTo(
+            rowPanels,
             {
               clipPath: "inset(0% 0% 100% 0%)",
-              y: -18,
+              y: -16,
               opacity: 0
             },
             {
               clipPath: "inset(0% 0% 0% 0%)",
               y: 0,
               opacity: 1,
-              duration: 1,
-              ease: "power2.inOut"
-            },
-            idx === 0 ? 0 : ">-0.18"
+              stagger: 0.16,
+              duration: 0.85,
+              ease: "power2.inOut",
+              scrollTrigger: {
+                trigger: rowPanels[0],
+                start: "top 88%",
+                end: "top 48%",
+                scrub: 1.2
+              }
+            }
           );
         });
       }

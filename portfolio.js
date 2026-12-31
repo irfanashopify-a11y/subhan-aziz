@@ -501,6 +501,52 @@
       }
     }
 
+    // ==================== BENTO METRICS COUNT-UP & MOUSE GLOW ====================
+    const bentoCards = document.querySelectorAll(".bento-card");
+    bentoCards.forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    const metricVals = document.querySelectorAll(".metric-val[data-count]");
+    if (metricVals.length && "IntersectionObserver" in window) {
+      const countObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const target = parseFloat(el.dataset.count);
+            const decimals = parseInt(el.dataset.decimals || "0", 10);
+            const prefix = el.dataset.prefix || "";
+            const suffix = el.dataset.suffix || "";
+            const start = performance.now();
+            const duration = 1200;
+
+            function tick(now) {
+              const p = Math.min((now - start) / duration, 1);
+              const eased = 1 - Math.pow(1 - p, 3);
+              const val = (target * eased).toFixed(decimals);
+              el.textContent =
+                prefix +
+                Number(val).toLocaleString(undefined, {
+                  minimumFractionDigits: decimals,
+                  maximumFractionDigits: decimals
+                }) +
+                suffix;
+              if (p < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            countObserver.unobserve(el);
+          });
+        },
+        { threshold: 0.3 }
+      );
+      metricVals.forEach((el) => countObserver.observe(el));
+    }
+
     // ==================== 5. CURVED 3D ARC BLACK CARDS + VIDEO POPUP ====================
     const arcStage = document.getElementById("arc-stage");
     const vidModal = document.getElementById("skill-video-modal");

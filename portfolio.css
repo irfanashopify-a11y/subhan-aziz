@@ -1634,6 +1634,40 @@ body {
   text-align: center;
 }
 
+.k4-view-toggle {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.k4-toggle-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.72);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.k4-toggle-btn:hover {
+  color: #ffffff;
+}
+
+.k4-toggle-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+}
+
 .kocoro-4grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1717,6 +1751,38 @@ body {
 .k4-panel:hover .k4-banner-img {
   object-position: 50% 100%;
   transform: scale(1.03);
+}
+
+/* Mobile Phone Mockup View inside 6-Card Grid */
+.kocoro-4grid.is-mobile-view .k4-banner-wrap {
+  width: 205px;
+  height: 390px;
+  margin: 0 auto 20px;
+  padding: 10px;
+  border-radius: 32px;
+  background: linear-gradient(155deg, #1e293b, #05070c);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 2px #000000;
+}
+
+.kocoro-4grid.is-mobile-view .k4-banner-wrap::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 14px;
+  border-radius: 999px;
+  background: #000000;
+  z-index: 4;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.kocoro-4grid.is-mobile-view .k4-banner-img {
+  border-radius: 22px;
 }
 
 .k4-panel-top {
@@ -1805,8 +1871,9 @@ body {
     justify-self: center;
     order: 2;
   }
-  .k4-header-spacer {
-    display: none;
+  .k4-view-toggle {
+    justify-self: center;
+    order: 3;
   }
   .kocoro-4grid {
     grid-template-columns: 1fr;

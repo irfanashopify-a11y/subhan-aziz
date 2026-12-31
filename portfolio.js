@@ -1092,6 +1092,26 @@
         })
         .join("");
 
+      const viewToggle = document.getElementById("k4-view-toggle");
+      if (viewToggle) {
+        viewToggle.querySelectorAll(".k4-toggle-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mode = btn.getAttribute("data-view") || "desktop";
+            viewToggle.querySelectorAll(".k4-toggle-btn").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+            k4Grid.classList.toggle("is-mobile-view", mode === "mobile");
+            k4Grid.querySelectorAll(".k4-banner-img").forEach((img, idx) => {
+              img.style.display = "block";
+              img.src =
+                mode === "mobile"
+                  ? `assets/stores/mobile-${idx + 1}.jpg`
+                  : `assets/stores/store-${idx + 1}.jpg`;
+            });
+          });
+        });
+      }
+
       if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
         const k4Panels = Array.from(k4Grid.querySelectorAll(".k4-panel"));
         const rows = [k4Panels.slice(0, 3), k4Panels.slice(3, 6)];

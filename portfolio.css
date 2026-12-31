@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Syne:wght@700;800&display=swap');
 
 *,
 *::before,
@@ -1373,10 +1373,10 @@ body {
 }
 
 .bento-title {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(28px, 3.8vw, 46px);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   line-height: 1.1;
   color: #ffffff;
 }
@@ -1449,8 +1449,8 @@ body {
 }
 
 .metric-val {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(34px, 3.6vw, 50px);
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(32px, 3.4vw, 48px);
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #ffffff;

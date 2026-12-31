@@ -1872,13 +1872,53 @@ body {
   transform: scale(1.03);
 }
 
-/* Mobile Phone Mockup View inside 6-Card Grid */
-.kocoro-4grid.is-mobile-view .k4-banner-wrap {
-  width: 205px;
-  height: 390px;
-  margin: 0 auto 20px;
-  padding: 10px;
-  border-radius: 32px;
+.k4-card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.k4-card-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.k4-card-toggle-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.72);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.k4-card-toggle-btn:hover {
+  color: #ffffff;
+}
+
+.k4-card-toggle-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* Mobile Phone Mockup View per Card */
+.k4-panel.is-mobile-view .k4-banner-wrap {
+  width: 196px;
+  height: 360px;
+  margin: 0 auto 18px;
+  padding: 9px;
+  border-radius: 30px;
   background: linear-gradient(155deg, #1e293b, #05070c);
   border: 2px solid rgba(255, 255, 255, 0.28);
   box-shadow:
@@ -1886,22 +1926,22 @@ body {
     inset 0 0 0 2px #000000;
 }
 
-.kocoro-4grid.is-mobile-view .k4-banner-wrap::before {
+.k4-panel.is-mobile-view .k4-banner-wrap::before {
   content: "";
   position: absolute;
-  top: 15px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  width: 56px;
-  height: 14px;
+  width: 52px;
+  height: 13px;
   border-radius: 999px;
   background: #000000;
   z-index: 4;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-.kocoro-4grid.is-mobile-view .k4-banner-img {
-  border-radius: 22px;
+.k4-panel.is-mobile-view .k4-banner-img {
+  border-radius: 21px;
 }
 
 .k4-panel-top {
@@ -1990,9 +2030,8 @@ body {
     justify-self: center;
     order: 2;
   }
-  .k4-view-toggle {
-    justify-self: center;
-    order: 3;
+  .k4-header-spacer {
+    display: none;
   }
   .kocoro-4grid {
     grid-template-columns: 1fr;

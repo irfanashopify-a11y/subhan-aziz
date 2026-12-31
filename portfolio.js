@@ -1107,8 +1107,15 @@
           const bannerSrc = `assets/stores/store-${idx + 1}.jpg`;
           const domain = b.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
           return `
-          <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="k4-panel">
+          <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="k4-panel" data-card-idx="${idx}">
             <div>
+              <div class="k4-card-bar">
+                <span class="k4-panel-num">${String(idx + 1).padStart(2, "0")}</span>
+                <div class="k4-card-toggle" role="group" aria-label="View mode for ${escapeHtml(b.name)}">
+                  <button type="button" class="k4-card-toggle-btn active" data-view="desktop">Desktop</button>
+                  <button type="button" class="k4-card-toggle-btn" data-view="mobile">Mobile</button>
+                </div>
+              </div>
               <div class="k4-banner-wrap">
                 <div class="k4-banner-fallback">
                   <span>LIVE SHOPIFY STORE</span>
@@ -1123,7 +1130,6 @@
                 />
               </div>
               <div class="k4-panel-top">
-                <span class="k4-panel-num">${String(idx + 1).padStart(2, "0")}</span>
                 <span class="k4-panel-tag">${escapeHtml(b.tag || b.discipline)}</span>
               </div>
               <h3 class="k4-panel-title">${escapeHtml(b.name)}</h3>
@@ -1138,25 +1144,28 @@
         })
         .join("");
 
-      const viewToggle = document.getElementById("k4-view-toggle");
-      if (viewToggle) {
-        viewToggle.querySelectorAll(".k4-toggle-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
+      k4Grid.querySelectorAll(".k4-panel").forEach((panel) => {
+        const idx = Number(panel.getAttribute("data-card-idx"));
+        const img = panel.querySelector(".k4-banner-img");
+        panel.querySelectorAll(".k4-card-toggle-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             const mode = btn.getAttribute("data-view") || "desktop";
-            viewToggle.querySelectorAll(".k4-toggle-btn").forEach((b) => {
+            panel.querySelectorAll(".k4-card-toggle-btn").forEach((b) => {
               b.classList.toggle("active", b === btn);
             });
-            k4Grid.classList.toggle("is-mobile-view", mode === "mobile");
-            k4Grid.querySelectorAll(".k4-banner-img").forEach((img, idx) => {
+            panel.classList.toggle("is-mobile-view", mode === "mobile");
+            if (img) {
               img.style.display = "block";
               img.src =
                 mode === "mobile"
                   ? `assets/stores/mobile-${idx + 1}.jpg`
                   : `assets/stores/store-${idx + 1}.jpg`;
-            });
+            }
           });
         });
-      }
+      });
 
       if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
         const k4Panels = Array.from(k4Grid.querySelectorAll(".k4-panel"));

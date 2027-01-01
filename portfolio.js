@@ -1300,5 +1300,106 @@
         });
       }
     }
+
+    // ==================== 8. FREE STORE AUDIT INQUIRY FORM ====================
+    const auditForm = document.getElementById("auditForm");
+    if (auditForm) {
+      const customProjectInput = document.getElementById("customProjectType");
+      const liveStoreWrap = document.getElementById("liveStoreWrap");
+      const brandKitWrap = document.getElementById("brandKitWrap");
+
+      auditForm.querySelectorAll(".service-chips").forEach((group) => {
+        const mode = group.dataset.mode || "single";
+        group.querySelectorAll(".audit-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            if (mode === "multi") {
+              chip.classList.toggle("active");
+            } else {
+              group.querySelectorAll(".audit-chip").forEach((c) => c.classList.remove("active"));
+              chip.classList.add("active");
+              if (group.dataset.group === "projectType") {
+                const t = chip.dataset.type;
+                if (customProjectInput) {
+                  customProjectInput.style.display = t === "custom" ? "block" : "none";
+                }
+                if (t === "new") {
+                  if (liveStoreWrap) liveStoreWrap.style.display = "none";
+                  if (brandKitWrap) brandKitWrap.style.display = "block";
+                } else {
+                  if (liveStoreWrap) liveStoreWrap.style.display = "block";
+                  if (brandKitWrap) brandKitWrap.style.display = "none";
+                }
+              }
+            }
+          });
+        });
+      });
+
+      auditForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const activeTypeChip = auditForm.querySelector('[data-group="projectType"] .audit-chip.active');
+        const projectType =
+          activeTypeChip && activeTypeChip.dataset.type === "custom"
+            ? (customProjectInput ? customProjectInput.value.trim() : "") || "Custom Project"
+            : (activeTypeChip ? activeTypeChip.textContent : "") || "Shopify Project";
+        const services =
+          Array.from(auditForm.querySelectorAll('[data-group="services"] .audit-chip.active'))
+            .map((c) => c.textContent)
+            .join(", ") || "General Audit";
+        const budget = document.getElementById("budgetInput").value.trim();
+        const timeline = document.getElementById("timelineInput").value.trim();
+        const storeUrl = document.getElementById("storeUrl").value.trim() || "N/A (New Brand)";
+        const brandKit = document.getElementById("brandKitInput").value.trim() || "N/A";
+        const refUrl = document.getElementById("refUrl").value.trim() || "None provided";
+        const monthlyRev = document.getElementById("monthlyRev").value.trim() || "Not specified";
+        const clientEmail = document.getElementById("clientEmail").value.trim();
+        const clientWhatsapp = document.getElementById("clientWhatsapp").value.trim();
+        const notes = document.getElementById("projectNotes").value.trim() || "None";
+
+        const msgEl = document.getElementById("formMsg");
+        const btn = document.getElementById("submitAuditBtn");
+        btn.disabled = true;
+        btn.textContent = "Sending...";
+
+        const payload = {
+          _subject: `New Shopify Audit Request: ${projectType} (${budget})`,
+          _template: "table",
+          Project_Type: projectType,
+          Services_Needed: services,
+          Estimated_Budget: budget,
+          Target_Timeline: timeline,
+          Live_Store_URL: storeUrl,
+          Brand_Kit_Assets: brandKit,
+          Reference_Store_URL: refUrl,
+          Monthly_Revenue: monthlyRev,
+          Client_Email: clientEmail,
+          Client_WhatsApp: clientWhatsapp,
+          Notes: notes
+        };
+
+        try {
+          const res = await fetch("https://formsubmit.co/ajax/Subhanshopify786@gmail.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Network error");
+          msgEl.textContent = "✓ Request sent to Subhanshopify786@gmail.com! I will get back to you shortly.";
+          auditForm.reset();
+          if (customProjectInput) customProjectInput.style.display = "none";
+          if (liveStoreWrap) liveStoreWrap.style.display = "block";
+          if (brandKitWrap) brandKitWrap.style.display = "none";
+        } catch (err) {
+          const mailBody = encodeURIComponent(
+            `Project Type: ${projectType}\nServices: ${services}\nBudget: ${budget}\nTimeline: ${timeline}\nStore URL: ${storeUrl}\nBrand Kit: ${brandKit}\nReference URL: ${refUrl}\nMonthly Revenue: ${monthlyRev}\nClient Email: ${clientEmail}\nWhatsApp: ${clientWhatsapp}\nNotes: ${notes}`
+          );
+          window.location.href = `mailto:Subhanshopify786@gmail.com?subject=${encodeURIComponent(payload._subject)}&body=${mailBody}`;
+          msgEl.textContent = "✓ Opening your email client to send directly to Subhanshopify786@gmail.com.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Request Free Store Audit →";
+        }
+      });
+    }
   }
 })();

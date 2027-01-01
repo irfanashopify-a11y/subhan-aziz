@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>All 5 Expertise — SubhanShopifyExpert</title>
-  <link rel="stylesheet" href="portfolio.css?v=4" />
+  <link rel="stylesheet" href="portfolio.css?v=5" />
 </head>
 <body data-page="expertise">
   <canvas id="webgl-canvas" aria-hidden="true"></canvas>
@@ -173,6 +173,100 @@
           </div>
         </div>
       </section>
+
+      <section class="audit-section" id="audit">
+        <div class="container">
+          <div class="audit-box">
+            <div class="audit-left">
+              <h2 class="audit-title">Get a Free 15-Min Shopify &amp; CRO Audit.</h2>
+              <p class="audit-lead">
+                Share your project details, budget, and store status below. I'll send you a personalized video or bullet-point breakdown showing where your store is losing conversions—or how to launch your new brand right.
+              </p>
+              <div class="audit-bullets">
+                <div>✓ <strong>Store Status Check:</strong> Live Store Redesign vs. New Brand Setup</div>
+                <div>✓ <strong>Full-Stack Growth:</strong> Shopify, CRO, SEO, Google Ads &amp; TikTok Shop</div>
+                <div>✓ <strong>Direct Inquiry:</strong> Have questions or a custom project? Reach out directly at <a href="mailto:Subhanshopify786@gmail.com" class="audit-email-link">Subhanshopify786@gmail.com</a></div>
+              </div>
+            </div>
+
+            <div class="audit-right">
+              <form class="audit-form" id="auditForm">
+                <div>
+                  <span class="audit-field-label">1. Store Status / Project Type</span>
+                  <div class="service-chips" data-group="projectType" data-mode="single">
+                    <button type="button" class="audit-chip active" data-type="live">Already Live — Redesign</button>
+                    <button type="button" class="audit-chip" data-type="new">New Brand (Setup from Scratch)</button>
+                    <button type="button" class="audit-chip" data-type="cro">CRO &amp; Speed Fix</button>
+                    <button type="button" class="audit-chip" data-type="custom">Other / Write Your Own</button>
+                  </div>
+                  <input type="text" id="customProjectType" placeholder="Describe your project type..." style="display:none; margin-top:8px;" />
+                </div>
+
+                <div>
+                  <span class="audit-field-label">2. Services You Need (Tick all that apply)</span>
+                  <div class="service-chips" data-group="services" data-mode="multi">
+                    <button type="button" class="audit-chip active">Shopify 2.0 Build</button>
+                    <button type="button" class="audit-chip">CRO Audit</button>
+                    <button type="button" class="audit-chip">Technical SEO</button>
+                    <button type="button" class="audit-chip">Google Ads</button>
+                    <button type="button" class="audit-chip">Meta Ads</button>
+                    <button type="button" class="audit-chip">TikTok Shop</button>
+                    <button type="button" class="audit-chip">eBay Scaling</button>
+                    <button type="button" class="audit-chip">Klaviyo Email</button>
+                  </div>
+                </div>
+
+                <div class="audit-row-2">
+                  <div>
+                    <span class="audit-field-label">3. Estimated Budget (USD)</span>
+                    <input type="text" id="budgetInput" placeholder="e.g., $500, $1,000, $2,500+" required />
+                  </div>
+                  <div>
+                    <span class="audit-field-label">4. Target Timeline</span>
+                    <input type="text" id="timelineInput" placeholder="e.g., ASAP, 2 weeks, Next month" required />
+                  </div>
+                </div>
+
+                <div class="audit-row-2">
+                  <div id="liveStoreWrap">
+                    <span class="audit-field-label">5. Your Store URL</span>
+                    <input type="text" id="storeUrl" placeholder="e.g., https://yourbrand.com" />
+                  </div>
+                  <div id="brandKitWrap" style="display:none;">
+                    <span class="audit-field-label">5. Brand Kit / Assets Ready?</span>
+                    <input type="text" id="brandKitInput" placeholder="e.g., Logo &amp; product photos ready / Need full brand kit" />
+                  </div>
+                  <div>
+                    <span class="audit-field-label">6. Reference Store URL (Optional)</span>
+                    <input type="text" id="refUrl" placeholder="Inspiration store (e.g., rhodeskin.com)" />
+                  </div>
+                </div>
+
+                <div>
+                  <span class="audit-field-label">7. Current Monthly Revenue (Optional — Lead Qualification)</span>
+                  <input type="text" id="monthlyRev" placeholder="e.g., Pre-launch / $5k/mo / $20k+/mo (Helps us tailor your growth plan)" />
+                </div>
+
+                <div class="audit-row-2">
+                  <div>
+                    <span class="audit-field-label">8. Your Email *</span>
+                    <input type="email" id="clientEmail" placeholder="you@company.com" required />
+                  </div>
+                  <div>
+                    <span class="audit-field-label">9. WhatsApp Number *</span>
+                    <input type="text" id="clientWhatsapp" placeholder="+1 234 567 8900" required />
+                  </div>
+                </div>
+
+                <textarea id="projectNotes" rows="3" placeholder="Tell us your main goal or bottleneck (e.g., low conversion rate, slow speed, full setup + Google Ads)..."></textarea>
+
+                <button type="submit" class="audit-submit-btn" id="submitAuditBtn">Request Free Store Audit →</button>
+                <div class="audit-form-msg" id="formMsg"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -224,6 +318,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="webgl-scene.js"></script>
   <script src="portfolio-data.js"></script>
-  <script src="portfolio.js?v=4"></script>
+  <script src="portfolio.js?v=5"></script>
 </body>
 </html>

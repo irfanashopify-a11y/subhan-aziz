@@ -1402,4 +1402,47 @@
       });
     }
   }
+
+  // ==================== GLOBAL MAGNETIC BUTTON ANIMATION ====================
+  function attachMagnetic(el, strength) {
+    if (!el || el.dataset.magneticInit === "1") return;
+    el.dataset.magneticInit = "1";
+    el.classList.add("magnetic-el");
+    el.addEventListener("mousemove", (e) => {
+      const rect = el.getBoundingClientRect();
+      const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
+      const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
+      const clampedX = Math.max(-10, Math.min(10, dx));
+      const clampedY = Math.max(-8, Math.min(8, dy));
+      el.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0)`;
+    });
+    el.addEventListener("mouseleave", () => {
+      el.style.transform = "translate3d(0px, 0px, 0px)";
+    });
+  }
+
+  function initMagneticButtons() {
+    const selector = [
+      ".btn",
+      ".k4-view-all",
+      ".k4-view-portfolio-btn",
+      ".audit-submit-btn",
+      ".audit-chip",
+      ".k4-card-toggle-btn",
+      ".filter-btn",
+      ".vid-ctrl-btn",
+      ".arc-play-btn",
+      ".nav-links a",
+      ".nav-utils a",
+      ".brand-wordmark"
+    ].join(",");
+    document.querySelectorAll(selector).forEach((el) => {
+      attachMagnetic(el, 0.28);
+    });
+  }
+
+  initMagneticButtons();
+  // Re-run briefly after dynamic card renders (e.g. Shopify filter clicks)
+  const observerMag = new MutationObserver(() => initMagneticButtons());
+  observerMag.observe(document.body, { childList: true, subtree: true });
 })();

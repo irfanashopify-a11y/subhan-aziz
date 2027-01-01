@@ -1744,12 +1744,24 @@ body {
   transform: translateY(-1px);
 }
 
+.k4-heading-group {
+  text-align: center;
+}
+
 .k4-section-heading {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(28px, 3.8vw, 46px);
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #ffffff;
+  text-align: center;
+}
+
+.k4-section-sub {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(248, 250, 252, 0.68);
   text-align: center;
 }
 
@@ -1825,10 +1837,32 @@ body {
   width: 100%;
   height: 290px;
   border-radius: 12px;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   margin-bottom: 18px;
   background: linear-gradient(135deg, #0f172a, #1e293b);
   border: 1px solid rgba(255, 255, 255, 0.12);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  cursor: grab;
+  overscroll-behavior: contain;
+}
+
+.k4-banner-wrap:active {
+  cursor: grabbing;
+}
+
+.k4-banner-wrap::-webkit-scrollbar {
+  width: 5px;
+}
+
+.k4-banner-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.k4-banner-wrap::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
 }
 
 .k4-banner-fallback {
@@ -1842,6 +1876,7 @@ body {
   gap: 6px;
   padding: 12px;
   text-align: center;
+  pointer-events: none;
 }
 
 .k4-banner-fallback span {
@@ -1861,15 +1896,10 @@ body {
   z-index: 2;
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0%;
-  transition: object-position 4.5s ease-in-out, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.k4-panel:hover .k4-banner-img {
-  object-position: 50% 100%;
-  transform: scale(1.03);
+  height: auto;
+  min-height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .k4-card-bar {

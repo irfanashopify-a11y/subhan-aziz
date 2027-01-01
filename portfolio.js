@@ -1157,7 +1157,17 @@
 
       k4Grid.querySelectorAll(".k4-panel").forEach((panel) => {
         const idx = Number(panel.getAttribute("data-card-idx"));
+        const wrap = panel.querySelector(".k4-banner-wrap");
         const img = panel.querySelector(".k4-banner-img");
+
+        let isHovered = false;
+        let userActiveUntil = 0;
+        let isDragging = false;
+        let dragMoved = false;
+        let dragStartY = 0;
+        let dragStartScroll = 0;
+        let floatScroll = 0;
+
         panel.querySelectorAll(".k4-card-toggle-btn").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.preventDefault();
@@ -1174,8 +1184,89 @@
                   ? `assets/stores/mobile-${idx + 1}.jpg`
                   : `assets/stores/store-${idx + 1}.jpg`;
             }
+            if (wrap) {
+              wrap.scrollTop = 0;
+              floatScroll = 0;
+            }
           });
         });
+
+        if (wrap) {
+          wrap.addEventListener("mouseenter", () => {
+            isHovered = true;
+            floatScroll = wrap.scrollTop;
+          });
+          wrap.addEventListener("mouseleave", () => {
+            isHovered = false;
+            floatScroll = wrap.scrollTop;
+          });
+
+          // Manual wheel/touch control pauses auto-pan briefly
+          wrap.addEventListener(
+            "wheel",
+            () => {
+              userActiveUntil = performance.now() + 2500;
+              floatScroll = wrap.scrollTop;
+            },
+            { passive: true }
+          );
+          wrap.addEventListener(
+            "touchstart",
+            () => {
+              userActiveUntil = performance.now() + 3000;
+              floatScroll = wrap.scrollTop;
+            },
+            { passive: true }
+          );
+
+          // Click-and-drag vertical scrolling inside preview
+          wrap.addEventListener("mousedown", (e) => {
+            isDragging = true;
+            dragMoved = false;
+            dragStartY = e.clientY;
+            dragStartScroll = wrap.scrollTop;
+            userActiveUntil = performance.now() + 3000;
+          });
+          window.addEventListener("mousemove", (e) => {
+            if (!isDragging) return;
+            const dy = e.clientY - dragStartY;
+            if (Math.abs(dy) > 4) dragMoved = true;
+            wrap.scrollTop = dragStartScroll - dy;
+            floatScroll = wrap.scrollTop;
+            userActiveUntil = performance.now() + 3000;
+          });
+          window.addEventListener("mouseup", () => {
+            if (isDragging) isDragging = false;
+          });
+          wrap.addEventListener("click", (e) => {
+            if (dragMoved) {
+              e.preventDefault();
+              e.stopPropagation();
+              dragMoved = false;
+            }
+          });
+
+          // Silky-smooth slow auto-scroll down on hover, slow return up on leave
+          function autoPanStep(now) {
+            const maxScroll = Math.max(0, wrap.scrollHeight - wrap.clientHeight);
+            if (!isDragging && now > userActiveUntil && maxScroll > 4) {
+              const isMobile = panel.classList.contains("is-mobile-view");
+              if (isHovered) {
+                const downSpeed = isMobile ? 0.65 : 0.5;
+                if (floatScroll < maxScroll) {
+                  floatScroll = Math.min(maxScroll, floatScroll + downSpeed);
+                  wrap.scrollTop = floatScroll;
+                }
+              } else if (floatScroll > 0.2) {
+                const upSpeed = isMobile ? 0.9 : 0.7;
+                floatScroll = Math.max(0, floatScroll - upSpeed);
+                wrap.scrollTop = floatScroll;
+              }
+            }
+            requestAnimationFrame(autoPanStep);
+          }
+          requestAnimationFrame(autoPanStep);
+        }
       });
 
       if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
@@ -1195,14 +1286,14 @@
               clipPath: "inset(0% 0% 0% 0%)",
               y: 0,
               opacity: 1,
-              stagger: 0.16,
-              duration: 0.85,
+              stagger: 0.2,
+              duration: 1.15,
               ease: "power2.inOut",
               scrollTrigger: {
                 trigger: rowPanels[0],
                 start: "top 88%",
-                end: "top 48%",
-                scrub: 1.2
+                end: "top 46%",
+                scrub: 1.8
               }
             }
           );

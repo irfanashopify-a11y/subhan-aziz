@@ -1883,33 +1883,85 @@ body {
 .k4-card-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  gap: 8px;
+}
+
+@property --k4-snake-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes k4SnakeSpin {
+  to {
+    --k4-snake-angle: 360deg;
+  }
 }
 
 .k4-card-toggle-btn {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: none;
-  background: transparent;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
   color: rgba(248, 250, 252, 0.72);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 11px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.2s ease;
+}
+
+.k4-card-toggle-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--k4-snake-angle),
+    transparent 0deg,
+    transparent 230deg,
+    rgba(255, 255, 255, 0.35) 285deg,
+    rgba(255, 255, 255, 0.96) 335deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
 
 .k4-card-toggle-btn:hover {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: scale(1.06);
+}
+
+.k4-card-toggle-btn:hover::before {
+  opacity: 1;
+  animation: k4SnakeSpin 1.3s linear infinite;
 }
 
 .k4-card-toggle-btn.active {
-  background: #2563eb;
+  background: rgba(37, 99, 235, 0.3);
+  border-color: rgba(255, 255, 255, 0.55);
   color: #ffffff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
+}
+
+.k4-card-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  pointer-events: none;
 }
 
 /* Mobile Phone Mockup View per Card */

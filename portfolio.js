@@ -1112,8 +1112,19 @@
               <div class="k4-card-bar">
                 <span class="k4-panel-num">${String(idx + 1).padStart(2, "0")}</span>
                 <div class="k4-card-toggle" role="group" aria-label="View mode for ${escapeHtml(b.name)}">
-                  <button type="button" class="k4-card-toggle-btn active" data-view="desktop">Desktop</button>
-                  <button type="button" class="k4-card-toggle-btn" data-view="mobile">Mobile</button>
+                  <button type="button" class="k4-card-toggle-btn active" data-view="desktop" title="Desktop view" aria-label="Desktop view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                      <line x1="8" y1="21" x2="16" y2="21"></line>
+                      <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                  </button>
+                  <button type="button" class="k4-card-toggle-btn" data-view="mobile" title="Mobile view" aria-label="Mobile view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                      <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    </svg>
+                  </button>
                 </div>
               </div>
               <div class="k4-banner-wrap">

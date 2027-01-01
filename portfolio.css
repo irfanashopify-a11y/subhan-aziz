@@ -2437,6 +2437,65 @@ p, a, span, button, input, textarea, select, label,
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
+/* ==================== BALANCED SECTION SPACING ==================== */
+.kocoro-4grid-section {
+  padding: 64px 0 56px !important;
+}
+
+#about-subhan.about-stage-section {
+  min-height: auto !important;
+  padding: 56px 0 64px !important;
+}
+
+.arc-showcase-section {
+  padding: 138px 0 128px !important;
+}
+
+.bento-metrics-section {
+  padding: 52px 0 48px !important;
+}
+
+.pills-3d-section {
+  padding: 48px 0 52px !important;
+}
+
+.audit-section {
+  padding: 48px 0 68px !important;
+}
+
+.k4-bottom-cta {
+  margin-top: 30px !important;
+}
+
+.pills-3d-header {
+  margin-bottom: 32px !important;
+}
+
+.bento-head {
+  margin-bottom: 30px !important;
+}
+
+@media (max-width: 768px) {
+  .kocoro-4grid-section {
+    padding: 48px 0 42px !important;
+  }
+  #about-subhan.about-stage-section {
+    padding: 44px 0 48px !important;
+  }
+  .arc-showcase-section {
+    padding: 112px 0 108px !important;
+  }
+  .bento-metrics-section {
+    padding: 42px 0 38px !important;
+  }
+  .pills-3d-section {
+    padding: 38px 0 42px !important;
+  }
+  .audit-section {
+    padding: 38px 0 52px !important;
+  }
+}
+
 @media (max-width: 640px) {
   .k4-header {
     grid-template-columns: 1fr;

@@ -439,6 +439,7 @@
 
         function drawFourPointStar(cx, cy, outerR, alpha) {
           const innerR = outerR * 0.26;
+          const tintRgb = window.__THEME_RGB__ || "255, 255, 255";
           ctx.save();
           ctx.beginPath();
           for (let j = 0; j < 8; j++) {
@@ -450,8 +451,8 @@
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-          ctx.shadowColor = "rgba(255, 255, 255, 0.95)";
+          ctx.fillStyle = `rgba(${tintRgb}, ${alpha.toFixed(3)})`;
+          ctx.shadowColor = `rgba(${tintRgb}, 0.95)`;
           ctx.shadowBlur = 10;
           ctx.fill();
           ctx.restore();
@@ -870,8 +871,23 @@
             uHeightMap: { value: null },
             uTexel: { value: new THREE.Vector2(1 / simSize, 1 / simSize) },
             uAspect: { value: 1.0 },
-            uTime: { value: 0.0 }
+            uTime: { value: 0.0 },
+            uTint: { value: new THREE.Color(0x60a5fa) }
           };
+
+          window.addEventListener("themeColorChange", (ev) => {
+            if (ev.detail && ev.detail.hex) {
+              const h = ev.detail.hex.toLowerCase();
+              dispUniforms.uTint.value.set(h === "#18181b" || h === "#000000" ? "#475569" : ev.detail.hex);
+            }
+          });
+          try {
+            const sv = localStorage.getItem("subhan_theme_accent");
+            if (sv) {
+              const h = sv.toLowerCase();
+              dispUniforms.uTint.value.set(h === "#18181b" || h === "#000000" ? "#475569" : sv);
+            }
+          } catch (e) {}
 
           const dispMat = new THREE.ShaderMaterial({
             uniforms: dispUniforms,
@@ -887,6 +903,7 @@
               uniform vec2 uTexel;
               uniform float uAspect;
               uniform float uTime;
+              uniform vec3 uTint;
               varying vec2 vUv;
 
               float rand(vec2 co) {
@@ -902,9 +919,9 @@
                 vec2 normal = vec2(hL - hR, hD - hU) * 0.42;
                 vec2 uv = vUv + normal;
 
-                // Cool slate-blue atmospheric gradient
-                vec3 bgTop = vec3(0.41, 0.51, 0.61);
-                vec3 bgBot = vec3(0.56, 0.66, 0.75);
+                // Theme-tinted atmospheric water surface
+                vec3 bgTop = mix(vec3(0.32, 0.36, 0.42), uTint * 0.58, 0.52);
+                vec3 bgBot = mix(vec3(0.46, 0.52, 0.60), uTint * 0.78, 0.42);
                 vec3 col = mix(bgBot, bgTop, smoothstep(0.0, 1.0, uv.y));
 
                 // Centered glowing white orb distorted by water refraction
@@ -1465,7 +1482,9 @@
     { name: "Ice Sky", hex: "#0284c7" },
     { name: "Mint Jade", hex: "#059669" },
     { name: "Berry Wine", hex: "#be123c" },
-    { name: "Graphite Silver", hex: "#64748b" }
+    { name: "Graphite Silver", hex: "#64748b" },
+    { name: "Pure Black", hex: "#18181b" },
+    { name: "Pure White", hex: "#e2e8f0" }
   ];
 
   function shadeHex(hex, percent) {
@@ -1477,16 +1496,26 @@
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
+  function hexToRgbStr(hex) {
+    const clean = hex.replace("#", "");
+    const num = parseInt(clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean, 16);
+    return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+  }
+
   function applyThemeColor(hex) {
     if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
-    const hover = shadeHex(hex, -12);
-    const border = shadeHex(hex, 22);
+    const isMonoDark = hex.toLowerCase() === "#18181b" || hex.toLowerCase() === "#000000";
+    const hover = isMonoDark ? "#27272a" : shadeHex(hex, -12);
+    const border = isMonoDark ? "#a1a1aa" : shadeHex(hex, 22);
     const root = document.documentElement;
     root.style.setProperty("--accent-bg", hex);
     root.style.setProperty("--accent-bg-hover", hover);
     root.style.setProperty("--accent-border", border);
     root.style.setProperty("--blue", border);
     root.style.setProperty("--blue-hover", hover);
+    window.__THEME_ACCENT__ = hex;
+    window.__THEME_RGB__ = hexToRgbStr(isMonoDark ? "#e2e8f0" : border);
+    window.dispatchEvent(new CustomEvent("themeColorChange", { detail: { hex, border, hover, isMonoDark } }));
     const dot = document.getElementById("theme-active-dot");
     if (dot) dot.style.background = hex;
     const picker = document.getElementById("theme-custom-picker");

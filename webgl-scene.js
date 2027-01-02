@@ -51,7 +51,8 @@
     uMouse: { value: new THREE.Vector2(0.5, 0.5) },
     uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
     uTrail: { value: trailPoints },
-    uTrailTime: { value: trailTimes }
+    uTrailTime: { value: trailTimes },
+    uAccent: { value: new THREE.Color(0x60a5fa) }
   };
 
   const waterGeo = new THREE.PlaneGeometry(40, 24);
@@ -70,6 +71,7 @@
       uniform vec2 uResolution;
       uniform vec2 uTrail[12];
       uniform float uTrailTime[12];
+      uniform vec3 uAccent;
       varying vec2 vUv;
 
       void main() {
@@ -89,10 +91,10 @@
         float wave = (w1 + w2 + w3) * 0.33 + mouseWave;
         float caustic = smoothstep(0.15, 0.95, wave * 0.5 + 0.5);
 
-        // Pure black water surface with subtle white wave crest glow
+        // Pure black water surface with subtle theme-tinted wave crest glow
         vec3 deepWater = vec3(0.00, 0.00, 0.00);
-        vec3 midWater  = vec3(0.025, 0.028, 0.035);
-        vec3 crest     = vec3(0.16, 0.17, 0.20);
+        vec3 midWater  = mix(vec3(0.025, 0.028, 0.035), uAccent * 0.08, 0.55);
+        vec3 crest     = mix(vec3(0.16, 0.17, 0.20), uAccent * 0.28, 0.55);
 
         vec3 col = mix(deepWater, midWater, caustic);
         col = mix(col, crest, pow(caustic, 3.0) * 0.75);
@@ -328,6 +330,53 @@
 
   const bgPoints = new THREE.Points(bgGeo, bgMat);
   scene.add(bgPoints);
+
+  // Live theme color binding for "SUBHAN AZIZ", 2,200 ambient particles & wave crests
+  function applyParticleTheme(hex) {
+    if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+    const isMonoDark = hex.toLowerCase() === "#18181b" || hex.toLowerCase() === "#000000";
+    const baseCol = isMonoDark ? new THREE.Color(0xe2e8f0) : new THREE.Color(hex);
+    const lightCol = baseCol.clone().lerp(new THREE.Color(0xffffff), isMonoDark ? 0.65 : 0.42);
+    const deepCol = isMonoDark ? new THREE.Color(0x94a3b8) : baseCol.clone().lerp(new THREE.Color(0xffffff), 0.15);
+
+    cHoverTint.copy(isMonoDark ? new THREE.Color(0xffffff) : baseCol);
+    bgHover.copy(isMonoDark ? new THREE.Color(0xffffff) : baseCol);
+    waterUniforms.uAccent.value.copy(isMonoDark ? new THREE.Color(0x94a3b8) : baseCol);
+
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      const col = Math.sin(phases[i] * 3.1) > 0 ? lightCol : deepCol;
+      baseColors[i3] = col.r;
+      baseColors[i3 + 1] = col.g;
+      baseColors[i3 + 2] = col.b;
+      currentColors[i3] = col.r;
+      currentColors[i3 + 1] = col.g;
+      currentColors[i3 + 2] = col.b;
+    }
+    textGeo.attributes.aColor.needsUpdate = true;
+
+    for (let i = 0; i < bgCount; i++) {
+      const i3 = i * 3;
+      const pick = (i * 0.6180339887) % 1;
+      const c = pick < 0.45 ? baseCol : pick < 0.8 ? lightCol : cWhiteWater;
+      bgBaseColors[i3] = c.r;
+      bgBaseColors[i3 + 1] = c.g;
+      bgBaseColors[i3 + 2] = c.b;
+      bgCurrColors[i3] = c.r;
+      bgCurrColors[i3 + 1] = c.g;
+      bgCurrColors[i3 + 2] = c.b;
+    }
+    bgGeo.attributes.aColor.needsUpdate = true;
+  }
+
+  window.addEventListener("themeColorChange", (e) => {
+    if (e.detail && e.detail.hex) applyParticleTheme(e.detail.hex);
+  });
+
+  try {
+    const savedTheme = localStorage.getItem("subhan_theme_accent");
+    if (savedTheme) applyParticleTheme(savedTheme);
+  } catch (e) {}
 
   // ==================== 3. MOUSE WORLD PROJECTION ====================
   const mouseWorld = new THREE.Vector2(999, 999);

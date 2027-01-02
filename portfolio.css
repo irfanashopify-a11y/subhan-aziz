@@ -3216,6 +3216,82 @@ p, a, span, button, input, textarea, select, label,
   }
 }
 
+/* ==================== 1S MENU GENIE-FLICK INTRO, Z-INDEX FIX & TRANSPARENT GLASS PANELS ==================== */
+@keyframes navGenieIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.18, 0.12) perspective(900px) rotateX(26deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.03, 1.02) perspective(900px) rotateX(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1) perspective(900px) rotateX(0deg);
+  }
+}
+
+.navbar {
+  position: relative !important;
+  z-index: 9999 !important;
+}
+
+.navbar .brand-wordmark {
+  animation: navGenieIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.navbar .nav-capsule {
+  animation: navGenieIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.navbar .theme-switcher-wrap {
+  animation: navGenieIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+/* Keep main content strictly below navbar & mega menu */
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Transparent glassmorphic finish shared across Color Scheme, Dropdown & Mega Menu */
+.theme-toggle-btn {
+  background: rgba(10, 14, 23, 0.34) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+}
+
+.theme-panel,
+.nav-dropdown-menu,
+.nav-mega-panel {
+  background: rgba(10, 14, 23, 0.42) !important;
+  backdrop-filter: blur(26px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  z-index: 10000 !important;
+}
+
+.nav-dropdown-menu li a {
+  color: rgba(248, 250, 252, 0.92) !important;
+}
+
+.nav-dropdown-menu li a:hover {
+  background: color-mix(in srgb, var(--accent-bg) 45%, transparent) !important;
+  color: #ffffff !important;
+}
+
+/* Keep Shopify mega menu crisp and never clipped behind lower sections */
+.nav-mega-panel {
+  position: absolute !important;
+  top: calc(100% + 12px) !important;
+  z-index: 10000 !important;
+}
+
 @media (max-width: 640px) {
   .k4-header {
     grid-template-columns: 1fr;

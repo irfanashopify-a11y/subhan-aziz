@@ -1445,4 +1445,100 @@
   // Re-run briefly after dynamic card renders (e.g. Shopify filter clicks)
   const observerMag = new MutationObserver(() => initMagneticButtons());
   observerMag.observe(document.body, { childList: true, subtree: true });
+
+  // ==================== 18 COLOR SCHEME SWITCHER + CUSTOM COLOR PICKER ====================
+  const THEME_PRESETS = [
+    { name: "Electric Blue", hex: "#2563eb" },
+    { name: "Crimson Red", hex: "#dc2626" },
+    { name: "Emerald Green", hex: "#16a34a" },
+    { name: "Royal Purple", hex: "#7c3aed" },
+    { name: "Sunset Orange", hex: "#ea580c" },
+    { name: "Cyber Cyan", hex: "#0891b2" },
+    { name: "Hot Pink", hex: "#db2777" },
+    { name: "Amber Gold", hex: "#d97706" },
+    { name: "Neon Lime", hex: "#65a30d" },
+    { name: "Deep Indigo", hex: "#4f46e5" },
+    { name: "Rose Coral", hex: "#e11d48" },
+    { name: "Ocean Teal", hex: "#0d9488" },
+    { name: "Violet Magenta", hex: "#c026d3" },
+    { name: "Copper Rust", hex: "#b45309" },
+    { name: "Ice Sky", hex: "#0284c7" },
+    { name: "Mint Jade", hex: "#059669" },
+    { name: "Berry Wine", hex: "#be123c" },
+    { name: "Graphite Silver", hex: "#64748b" }
+  ];
+
+  function shadeHex(hex, percent) {
+    const clean = hex.replace("#", "");
+    const num = parseInt(clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean, 16);
+    const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + Math.round((255 * percent) / 100)));
+    const g = Math.min(255, Math.max(0, ((num >> 8) & 255) + Math.round((255 * percent) / 100)));
+    const b = Math.min(255, Math.max(0, (num & 255) + Math.round((255 * percent) / 100)));
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+
+  function applyThemeColor(hex) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+    const hover = shadeHex(hex, -12);
+    const border = shadeHex(hex, 22);
+    const root = document.documentElement;
+    root.style.setProperty("--accent-bg", hex);
+    root.style.setProperty("--accent-bg-hover", hover);
+    root.style.setProperty("--accent-border", border);
+    root.style.setProperty("--blue", border);
+    root.style.setProperty("--blue-hover", hover);
+    const dot = document.getElementById("theme-active-dot");
+    if (dot) dot.style.background = hex;
+    const picker = document.getElementById("theme-custom-picker");
+    if (picker) picker.value = hex;
+    document.querySelectorAll(".theme-swatch-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.hex.toLowerCase() === hex.toLowerCase());
+    });
+    try {
+      localStorage.setItem("subhan_theme_accent", hex);
+    } catch (e) {}
+  }
+
+  const themeToggleBtn = document.getElementById("theme-toggle-btn");
+  const themePanel = document.getElementById("theme-panel");
+  const swatchesGrid = document.getElementById("theme-swatches-grid");
+  const customPicker = document.getElementById("theme-custom-picker");
+
+  if (swatchesGrid) {
+    swatchesGrid.innerHTML = THEME_PRESETS.map(
+      (t) =>
+        `<button type="button" class="theme-swatch-btn" data-hex="${t.hex}" title="${t.name}" aria-label="${t.name}" style="background:${t.hex};"></button>`
+    ).join("");
+    swatchesGrid.querySelectorAll(".theme-swatch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyThemeColor(btn.dataset.hex);
+        if (typeof showToast === "function") showToast(`Theme: ${btn.title}`);
+      });
+    });
+  }
+
+  if (customPicker) {
+    customPicker.addEventListener("input", (e) => {
+      applyThemeColor(e.target.value);
+    });
+  }
+
+  if (themeToggleBtn && themePanel) {
+    themeToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = themePanel.classList.toggle("open");
+      themeToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+    document.addEventListener("click", (e) => {
+      if (!themePanel.contains(e.target) && !themeToggleBtn.contains(e.target)) {
+        themePanel.classList.remove("open");
+        themeToggleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  try {
+    const saved = localStorage.getItem("subhan_theme_accent");
+    if (saved) applyThemeColor(saved);
+  } catch (e) {}
 })();

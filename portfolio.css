@@ -3292,6 +3292,237 @@ main {
   z-index: 10000 !important;
 }
 
+/* ==================== SOLID-GLASS GLITTERY MENUS, COMPACT CIRCLE SWATCHES & GUIDE MASCOT ==================== */
+.navbar {
+  position: relative !important;
+  z-index: 99999 !important;
+}
+
+.nav-dropdown,
+.nav-mega {
+  z-index: 99999 !important;
+}
+
+.nav-dropdown-menu,
+.nav-mega-panel {
+  z-index: 99999 !important;
+  background: rgba(9, 13, 22, 0.92) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72) !important;
+}
+
+/* Glittery animated shimmering border line on Services Dropdown & Shopify Mega Menu */
+.nav-dropdown-menu::before,
+.nav-mega-panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0deg,
+    transparent 240deg,
+    var(--accent-border) 295deg,
+    #ffffff 332deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: cardWhiteShine 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Compact Circular Swatches in Customize Panel */
+.theme-panel {
+  width: 238px !important;
+  padding: 12px !important;
+  background: rgba(9, 13, 22, 0.88) !important;
+  z-index: 99999 !important;
+}
+
+.theme-swatches-grid {
+  grid-template-columns: repeat(7, 1fr) !important;
+  gap: 6px !important;
+  justify-items: center !important;
+  margin-bottom: 10px !important;
+}
+
+.theme-swatch-btn {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+}
+
+.theme-swatch-dot {
+  border-radius: 50% !important;
+  width: 11px !important;
+  height: 11px !important;
+}
+
+/* Animated Floating Voice Guide Mascot (Bottom-Right) */
+.guide-bot-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 99990;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.guide-bubble {
+  pointer-events: auto;
+  width: 256px;
+  padding: 12px 14px;
+  background: rgba(9, 13, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  color: #f8fafc;
+  font-size: 12px;
+  line-height: 1.5;
+  position: relative;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.guide-bubble.hidden {
+  opacity: 0;
+  transform: translateY(8px) scale(0.95);
+  pointer-events: none;
+}
+
+.guide-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.guide-bubble-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-border);
+}
+
+.guide-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-ctrl-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: 0px !important;
+}
+
+.guide-ctrl-btn:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.guide-vol-slider {
+  width: 58px;
+  height: 4px;
+  accent-color: var(--accent-bg);
+  cursor: pointer;
+}
+
+.guide-mascot-btn {
+  pointer-events: auto;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+  animation: botFloat 3.2s ease-in-out infinite;
+  outline: none;
+}
+
+.guide-mascot-btn.bounce {
+  animation: botJump 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) !important;
+}
+
+.guide-mascot-btn .bot-arm-wave {
+  transform-origin: 48px 38px;
+  animation: botWave 2.4s ease-in-out infinite;
+}
+
+.guide-mascot-btn .bot-eye {
+  transform-origin: center;
+  animation: botBlink 4.2s infinite;
+}
+
+.guide-mascot-btn.speaking .bot-mouth {
+  animation: botTalk 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes botFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes botJump {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-24px) scale(0.92, 1.1); }
+  60% { transform: translateY(0) scale(1.08, 0.9); }
+  80% { transform: translateY(-8px) scale(0.98, 1.03); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes botWave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-18deg); }
+}
+
+@keyframes botBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@keyframes botTalk {
+  from { transform: scaleY(0.6); }
+  to { transform: scaleY(1.8); }
+}
+
+@media (max-width: 640px) {
+  .guide-bot-wrap {
+    right: 12px;
+    bottom: 12px;
+  }
+  .guide-bubble {
+    width: 220px;
+  }
+  .guide-mascot-btn {
+    width: 58px;
+    height: 58px;
+  }
+}
+
 @media (max-width: 640px) {
   .k4-header {
     grid-template-columns: 1fr;

@@ -1269,13 +1269,13 @@
             if (!isDragging && now > userActiveUntil && maxScroll > 4) {
               const isMobile = panel.classList.contains("is-mobile-view");
               if (isHovered) {
-                const downSpeed = isMobile ? 0.65 : 0.5;
+                const downSpeed = isMobile ? 1.45 : 1.25;
                 if (floatScroll < maxScroll) {
                   floatScroll = Math.min(maxScroll, floatScroll + downSpeed);
                   wrap.scrollTop = floatScroll;
                 }
               } else if (floatScroll > 0.2) {
-                const upSpeed = isMobile ? 0.9 : 0.7;
+                const upSpeed = isMobile ? 1.85 : 1.6;
                 floatScroll = Math.max(0, floatScroll - upSpeed);
                 wrap.scrollTop = floatScroll;
               }
@@ -1570,4 +1570,155 @@
     const saved = localStorage.getItem("subhan_theme_accent");
     if (saved) applyThemeColor(saved);
   } catch (e) {}
+
+  // ==================== ANIMATED FLOATING VOICE GUIDE MASCOT ====================
+  (function initGuideMascot() {
+    if (document.getElementById("guide-bot-wrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "guide-bot-wrap";
+    wrap.id = "guide-bot-wrap";
+    wrap.innerHTML = `
+      <div class="guide-bubble" id="guide-bubble">
+        <div class="guide-bubble-head">
+          <span class="guide-bubble-title">Subhan Guide</span>
+          <div class="guide-controls">
+            <button type="button" class="guide-ctrl-btn" id="guide-mute-btn" title="Mute / Unmute" aria-label="Mute or Unmute">🔊</button>
+            <input type="range" class="guide-vol-slider" id="guide-vol-slider" min="0" max="1" step="0.05" value="0.85" aria-label="Guide Voice Volume" />
+            <button type="button" class="guide-ctrl-btn" id="guide-close-btn" title="Hide bubble" aria-label="Hide bubble">✕</button>
+          </div>
+        </div>
+        <div id="guide-text">Hey! I'm Subhan's guide. Click me to hear about each section!</div>
+      </div>
+      <button type="button" class="guide-mascot-btn" id="guide-mascot-btn" aria-label="Interactive portfolio guide character" title="Click me!">
+        <svg viewBox="0 0 68 68" width="68" height="68" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Antenna -->
+          <line x1="34" y1="6" x2="34" y2="15" stroke="var(--accent-border, #60a5fa)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="34" cy="5.5" r="3.2" fill="var(--accent-border, #60a5fa)"/>
+          <!-- Waving Right Arm -->
+          <g class="bot-arm-wave">
+            <rect x="48" y="34" width="12" height="6" rx="3" fill="var(--accent-bg, #2563eb)" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="60" cy="37" r="3.5" fill="#fff"/>
+          </g>
+          <!-- Left Arm -->
+          <rect x="8" y="36" width="11" height="6" rx="3" fill="var(--accent-bg, #2563eb)" stroke="#fff" stroke-width="1.4"/>
+          <!-- Body -->
+          <rect x="20" y="38" width="28" height="20" rx="8" fill="#0f172a" stroke="var(--accent-border, #60a5fa)" stroke-width="2"/>
+          <circle cx="34" cy="48" r="4.2" fill="var(--accent-bg, #2563eb)"/>
+          <!-- Head -->
+          <rect x="14" y="15" width="40" height="26" rx="10" fill="#0b1220" stroke="#ffffff" stroke-width="2"/>
+          <!-- Visor -->
+          <rect x="19" y="20" width="30" height="15" rx="6" fill="#020617" stroke="var(--accent-border, #60a5fa)" stroke-width="1.4"/>
+          <!-- Blinking Eyes -->
+          <circle class="bot-eye" cx="27" cy="26.5" r="2.8" fill="var(--accent-border, #60a5fa)"/>
+          <circle class="bot-eye" cx="41" cy="26.5" r="2.8" fill="var(--accent-border, #60a5fa)"/>
+          <!-- Talking Mouth -->
+          <rect class="bot-mouth" x="30" y="30.5" width="8" height="2.6" rx="1.3" fill="#ffffff" style="transform-origin: 34px 31.8px;"/>
+        </svg>
+      </button>
+    `;
+    document.body.appendChild(wrap);
+
+    const bubble = document.getElementById("guide-bubble");
+    const textEl = document.getElementById("guide-text");
+    const mascotBtn = document.getElementById("guide-mascot-btn");
+    const muteBtn = document.getElementById("guide-mute-btn");
+    const volSlider = document.getElementById("guide-vol-slider");
+    const closeBtn = document.getElementById("guide-close-btn");
+
+    let muted = false;
+    let volume = 0.85;
+    let currentLine = "Hey! I'm Subhan's guide. Scroll down to explore live Shopify stores and skills!";
+    let lastSectionId = "";
+    let userInteracted = false;
+
+    function speak(line, force) {
+      currentLine = line;
+      if (textEl) textEl.textContent = line;
+      if (bubble) bubble.classList.remove("hidden");
+      if (!("speechSynthesis" in window) || muted || volume <= 0) return;
+      if (!userInteracted && !force) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(line);
+        utter.volume = volume;
+        utter.rate = 1.02;
+        utter.pitch = 1.08;
+        utter.onstart = () => mascotBtn.classList.add("speaking");
+        utter.onend = () => mascotBtn.classList.remove("speaking");
+        utter.onerror = () => mascotBtn.classList.remove("speaking");
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function bounceAndSpeak() {
+      userInteracted = true;
+      mascotBtn.classList.remove("bounce");
+      void mascotBtn.offsetWidth;
+      mascotBtn.classList.add("bounce");
+      setTimeout(() => mascotBtn.classList.remove("bounce"), 580);
+      speak(currentLine, true);
+    }
+
+    mascotBtn.addEventListener("click", bounceAndSpeak);
+
+    closeBtn.addEventListener("click", () => {
+      bubble.classList.add("hidden");
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      mascotBtn.classList.remove("speaking");
+    });
+
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      muteBtn.textContent = muted || volume === 0 ? "🔇" : "🔊";
+      if (muted && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        mascotBtn.classList.remove("speaking");
+      }
+    });
+
+    volSlider.addEventListener("input", () => {
+      volume = Number(volSlider.value);
+      muted = volume === 0;
+      muteBtn.textContent = muted ? "🔇" : "🔊";
+    });
+
+    const sectionGuides = [
+      { id: "kocoro-4grid-section", msg: "Here is the Shopify Portfolio! Click the desktop or mobile icon on any card to preview it." },
+      { id: "about-subhan", msg: "Meet Subhan Aziz — 8 plus years building high-converting Shopify, CRO, SEO, TikTok Shop, and eBay brands." },
+      { id: "arc-showcase", msg: "Interactive Skill Showcase! Click any card to watch full Shopify and TikTok Shop case study videos." },
+      { id: "metrics", msg: "Numbers that matter — over 245 thousand dollars in monthly client GMV and 98 percent satisfaction!" },
+      { id: "pills-3d-section", msg: "Here is Subhan's full growth stack across Shopify 2.0, CRO, Klaviyo, SEO, TikTok Shop, and eBay." },
+      { id: "audit", msg: "Ready to scale? Fill out this quick form for a free 15-minute Shopify and CRO audit!" }
+    ];
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.target.id !== lastSectionId) {
+              const found = sectionGuides.find((s) => s.id === entry.target.id);
+              if (found) {
+                lastSectionId = found.id;
+                speak(found.msg, false);
+              }
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      sectionGuides.forEach((s) => {
+        const el = document.getElementById(s.id);
+        if (el) obs.observe(el);
+      });
+    }
+
+    document.addEventListener(
+      "click",
+      () => {
+        userInteracted = true;
+      },
+      { once: true }
+    );
+  })();
 })();
